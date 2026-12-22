@@ -3,3 +3,38 @@
 @media(max-width:620px){.app{display:block}aside{position:fixed;top:auto;bottom:0;height:auto;width:100%;z-index:10;padding:7px 4px max(7px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}aside .brand,.side-bottom{display:none}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}nav button{flex-direction:column;gap:4px;align-items:center;padding:7px 1px;font-size:10px;border-radius:6px}.nav-icon{font-size:20px}.content{padding:20px 13px 98px}header{margin-bottom:15px;align-items:start}header .compact{font-size:12px;padding:8px 10px;min-height:38px}.greeting{align-items:start}.greeting h2{font-size:22px}.greeting .tag{display:none}.panel{padding:16px;border-radius:11px}.level{font-size:29px}.ring{width:106px;height:106px}.ring>div{width:91px;height:91px}.ring b{font-size:34px}.hero-top .muted{font-size:11px}.auth{display:flex;flex-direction:column}.auth-intro{min-height:auto;padding:25px;gap:25px;border-right:0;border-bottom:1px solid var(--line)}.auth-intro h1{font-size:64px}.auth-bottom{display:none}.auth-form{padding:26px 20px}.auth-form h2{font-size:28px}.tabs button{padding:9px 10px;font-size:12px}.fields{gap:11px}.section-head{flex-wrap:wrap}.date-label{max-width:140px}.table-scroll{margin-right:-4px}.profile-fields{display:grid}.ladder-grid{gap:5px}.ladder-step{padding:8px 6px}.form-footer{flex-wrap:wrap}}
 
 .header-actions{display:flex;align-items:center;gap:6px}.mobile-exit{display:none}@media(max-width:620px){.mobile-exit{display:inline-block}}
+
+
+/* Private scale composition, using Ladder's existing dark theme. */
+.composition{margin-top:16px}
+.composition-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px}
+.composition-heading{margin-bottom:18px}
+.composition-heading h2{color:var(--accent);font-size:clamp(21px,3vw,27px)}
+.body-matrix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;width:100%}
+.matrix-y{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.matrix-grid{min-width:0;display:grid;gap:6px}
+.matrix-row{display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr));gap:6px}
+.matrix-band{font-size:10px;color:var(--muted);display:grid;align-items:center;justify-content:start}
+.matrix-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;text-align:center;padding:8px 4px;border:1px solid #3a4638;border-radius:7px;background:#202922;color:#d0dbce;font-size:12px;font-weight:650;overflow-wrap:anywhere;line-height:1.25}
+.matrix-selected{background:#c4f35e;border-color:#c4f35e;color:#17220d;box-shadow:0 0 0 2px #c4f35e33}
+.matrix-selected small{font-size:9px;color:#283b12}
+.matrix-labels{font-size:10px;color:var(--muted);text-align:center}
+.matrix-x{text-align:center;padding-left:46px;color:var(--muted);font-size:12px;font-weight:700}
+.matrix-note{margin-bottom:0}
+.composition-metrics-title{margin:0}
+.scale-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.scale-metric{display:flex;flex-direction:column;gap:5px;background:#161d17;border:1px solid #323d31;border-radius:8px;padding:10px;min-width:0}
+.scale-metric>span{font-size:11px;color:var(--muted)}
+.scale-metric b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.scale-metric b small{font-size:10px;font-weight:500;color:var(--muted)}
+.body-type-form{max-width:540px;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:9px;margin:16px 0}
+.body-type-form select{width:100%}
+@media(max-width:920px){.composition-layout{grid-template-columns:1fr;gap:20px}}
+@media(max-width:620px){.matrix-row{grid-template-columns:33px repeat(3,minmax(0,1fr));gap:4px}.body-matrix{gap:5px}.matrix-grid{gap:4px}.matrix-cell{font-size:10px;min-height:74px;padding:5px 2px}.matrix-band,.matrix-labels{font-size:9px}.matrix-x{padding-left:37px}.matrix-y{font-size:10px}.body-type-form{padding:9px}.scale-metric b{font-size:16px}}
+.composition-result{color:var(--accent);font-size:18px;line-height:1.3}
+input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
+.matrix-cell{min-height:90px}
+.matrix-row{grid-template-columns:50px repeat(3,minmax(0,1fr))}
+.matrix-band{white-space:nowrap}
+.matrix-x{padding-left:56px}
+@media(max-width:620px){.matrix-row{grid-template-columns:42px repeat(3,minmax(0,1fr))}.matrix-x{padding-left:46px}.matrix-cell{min-height:80px}}
