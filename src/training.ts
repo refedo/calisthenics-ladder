@@ -8,7 +8,7 @@ export const FOCUSES:Record<TrainingCategory,readonly string[]>={
  Aerobic:['Endurance'],
  Other:['General','Skill practice','Mobility','Warm-up','Conditioning']
 };
-export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null;actual_distance_m?:number|null};
+export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null;actual_distance_m?:number|null;actual_minutes?:number|null;actual_calories?:number|null};
 export type TrainingSession={trained_on:string;items:TrainingItem[]};
 
 export const DEFAULT_TRAINING_DAYS=[6,1,3] as const;
@@ -39,7 +39,7 @@ export function reusableSession(rows:TrainingSession[],date:string){
  ??others.find(r=>weekday(r.trained_on)===weekday(date))
  ??others.find(r=>r.trained_on<date)??others[0];
 }
-export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,actual_reps:null,actual_distance_m:null,...(i.template_id?{sets:null,details:''}:{})}));
+export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,actual_reps:null,actual_distance_m:null,actual_minutes:null,actual_calories:null,...(i.template_id?{sets:null,details:''}:{})}));
 
 
 // Repetition totals are only credited when an athlete confirms a completed entry.
@@ -75,6 +75,9 @@ export function classifyMovement<T extends {name:string;category?:TrainingCatego
  return aerobicName(item.name)?{...item,category:'Aerobic',focus:'Endurance'}:item;
 }
 export const distanceNumber=(n:unknown):number|null=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1000000&&Number.isInteger(n)?n:null;
+const wholeUpTo=(max:number)=>(n:unknown):number|null=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=max?n:null;
+export const minutesNumber=wholeUpTo(1440);
+export const caloriesNumber=wholeUpTo(20000);
 export function plannedDistance(target?:string,block?:string):number|null{
  const t=(target??'').trim().toLowerCase(),b=(block??'').toLowerCase();
  if(/amrap/.test(b)||/amrap|not specified|not recorded/.test(t))return null;
@@ -107,15 +110,18 @@ function repFamily(name:string,category?:TrainingCategory){
 export function repetitionSummary(rows:TrainingSession[]){
  const families=REP_FAMILIES.map(name=>({name,reps:0}));
  const categories=CATEGORIES.filter(name=>name!=='Aerobic').map(name=>({name,reps:0,focus:FOCUSES[name].map(name=>({name,reps:0}))}));
- const aerobic=new Map<string,{name:string;entries:number;metres:number;known:number}>();
+ const aerobic=new Map<string,{name:string;entries:number;metres:number;known:number;minutes:number;timed:number;calories:number;burned:number}>();
  const exercises=new Map<string,{name:string;category:string;reps:number}>();
  let total=0,unrecorded=0,uncategorizedReps=0;
  for(const row of rows)for(const raw of row.items){
   const item=classifyMovement(raw);
   if(!item.done)continue;
   if(item.category==='Aerobic'){
-   const name=aerobicName(item.name)??item.name,key=normalizedExercise(name),a=aerobic.get(key)??{name,entries:0,metres:0,known:0};
-   a.entries++;const m=distanceNumber(item.actual_distance_m);if(m!==null){a.metres+=m;a.known++;}aerobic.set(key,a);continue;
+   const name=aerobicName(item.name)??item.name,key=normalizedExercise(name),a=aerobic.get(key)??{name,entries:0,metres:0,known:0,minutes:0,timed:0,calories:0,burned:0};
+   a.entries++;const m=distanceNumber(item.actual_distance_m);if(m!==null){a.metres+=m;a.known++;}
+   const min=minutesNumber(item.actual_minutes);if(min!==null){a.minutes+=min;a.timed++;}
+   const kcal=caloriesNumber(item.actual_calories);if(kcal!==null){a.calories+=kcal;a.burned++;}
+   aerobic.set(key,a);continue;
   }
   const reps=repNumber(item.actual_reps);
   if(reps===null){unrecorded++;continue;}

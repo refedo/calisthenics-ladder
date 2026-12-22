@@ -113,3 +113,14 @@ test('Muscle totals and monthly trends use updated checked training reps, not pl
  assert.equal(updated.categories.find(c=>c.name==='Legs')?.focus.find(f=>f.name==='Quads')?.reps,105);
  assert.deepEqual(monthlyTraining(rows).map(m=>m.total),[30,105]);
 });
+
+test('Aerobic minutes and calories are totalled only from confirmed, valid entries',()=>{
+ const run={id:'r',name:'Running',details:'',done:true,actual_distance_m:5000,actual_minutes:30,actual_calories:320};
+ const result=repetitionSummary([{trained_on:'2026-12-01',items:[run,{...run,id:'r2',actual_distance_m:null,actual_minutes:10,actual_calories:null},{...run,id:'r3',done:false},{...run,id:'r4',actual_minutes:-5,actual_calories:1.5,actual_distance_m:null}]}]);
+ assert.deepEqual(result.aerobic,[{name:'Running',entries:3,metres:5000,known:1,minutes:40,timed:2,calories:320,burned:1}]);
+ assert.equal(result.total,0);
+});
+test('Reusing a workout clears aerobic results',()=>{
+ const [copy]=resetItems([{id:'r',name:'Running',details:'',done:true,actual_minutes:30,actual_calories:320}]);
+ assert.equal(copy.actual_minutes,null);assert.equal(copy.actual_calories,null);
+});
