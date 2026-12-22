@@ -80,3 +80,36 @@ test('Repetitions use confirmed actual totals, support adjustments and uncheckin
  assert.equal(resetItems([checked])[0].actual_reps,null);
  assert.equal(repetitionSummary([{trained_on:'2026-12-01',items:[{...checked,actual_reps:-5},{...checked,actual_reps:2.5}]}]).total,0);
 });
+
+import {classifyMovement,plannedDistance,monthlyTraining} from '../src/training.ts';
+test('Aerobic aliases classify old logs and use confirmed distance separately from strength reps',()=>{
+ const run={...pending,name:'Run',category:'Other' as const,focus:'Warm-up',target:'500 m'};
+ const ski={...pending,id:'ski',name:'Ski erg',category:'Other' as const,target:'1 km',actual_reps:9};
+ const row={...pending,id:'row',name:'Row erg',category:'Pull' as const,target:'400 m per round',block:'4 rounds'};
+ assert.equal(classifyMovement(run).category,'Aerobic');
+ assert.equal(classifyMovement(row).focus,'Endurance');
+ assert.equal(plannedDistance(row.target,row.block),1600);
+ assert.equal(plannedDistance('400 m per round','AMRAP 12 min'),null);
+ assert.equal(plannedDistance('300–500 m'),null);
+ const result=repetitionSummary([{trained_on:'2026-12-01',items:[setTrainingDone(run,true),setTrainingDone(ski,true),setTrainingDone(row,true),{...run,done:true,id:'old'},setTrainingDone({...row,actual_distance_m:999},false)]}]);
+ assert.equal(result.total,0);
+ assert.equal(result.aerobic.find(e=>e.name==='Running')?.metres,500);
+ assert.equal(result.aerobic.find(e=>e.name==='Running')?.known,1);
+ assert.equal(result.aerobic.find(e=>e.name==='Row erg')?.metres,1600);
+ assert.equal(result.aerobic.find(e=>e.name==='Ski erg')?.metres,1000);
+});
+test('Muscle totals and monthly trends use updated checked training reps, not planned targets',()=>{
+ const squat={...done,name:'Squat',category:'Legs' as const,focus:'Quads',actual_reps:30};
+ const lunge={...squat,id:'lunge',name:'Lunge',actual_reps:50};
+ const core={...done,id:'core',name:'Leg raise',category:'Core' as const,focus:'Abdominals',actual_reps:30};
+ const rows=[{trained_on:'2026-11-01',items:[squat]},{trained_on:'2026-12-01',items:[lunge,core,{...squat,done:false}]}];
+ const summary=repetitionSummary(rows);
+ assert.equal(summary.total,110);
+ assert.equal(summary.categories.find(c=>c.name==='Legs')?.focus.find(f=>f.name==='Quads')?.reps,80);
+ assert.deepEqual(monthlyTraining(rows).map(m=>m.total),[30,80]);
+ rows[1].items[0]={...lunge,actual_reps:75};
+ const updated=repetitionSummary(rows);
+ assert.equal(updated.total,135);
+ assert.equal(updated.categories.find(c=>c.name==='Legs')?.focus.find(f=>f.name==='Quads')?.reps,105);
+ assert.deepEqual(monthlyTraining(rows).map(m=>m.total),[30,105]);
+});

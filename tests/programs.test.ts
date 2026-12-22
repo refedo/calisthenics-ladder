@@ -22,7 +22,7 @@ test('Copying planned targets never creates completed or actual performance data
  const merged=addProgramItems([completed],t,id);
  assert.equal(merged.length,t.exercises.length);assert.deepEqual(merged[0],completed);
  assert.deepEqual(addProgramItems(merged,t,id),merged);
- assert.equal(exerciseLibrary([t,t]).length,t.exercises.length);
+ assert.equal(exerciseLibrary([t,t]).length,t.exercises.length+3);
 });
 
 import {archivedProgramsForDate} from '../src/programs.ts';
@@ -36,4 +36,15 @@ test('Calendar resolves only published templates on the exact source date, suppo
  assert.equal(programItems(first)[0].planned_reps,30);
  assert.equal(programItems(first)[0].actual_reps,null);
  assert.equal(programItems(first)[0].done,false);
+});
+test('Shared catalogue maps aerobic aliases, deduplicates and fills only matching-level targets and blocks',()=>{
+ const row=DEMO_PROGRAMS[0],exercise={name:'Run',category:'Other' as const,focus:'Warm-up',target:'500 m',block:'Warm-up'};
+ const expert={...row,id:'expert',level:'Expert' as const,source_on:'2026-12-01',exercises:[exercise,{...exercise,name:'Ski erg',target:'1 km'}]};
+ const beginner={...row,id:'beginner',source_on:'2026-11-01',exercises:[{...exercise,name:'Running',target:'200 m'}]};
+ const beginnerLibrary=exerciseLibrary([expert,beginner],'Beginner');
+ assert.equal(beginnerLibrary.filter(e=>e.name==='Run'||e.name==='Running').length,1);
+ assert.deepEqual(beginnerLibrary.find(e=>e.name==='Running'),{name:'Running',category:'Aerobic',focus:'Endurance',target:'200 m',block:'Warm-up'});
+ assert.equal(beginnerLibrary.find(e=>e.name==='Ski erg')?.target,'');
+ assert.equal(exerciseLibrary([expert,beginner],'Expert').find(e=>e.name==='Run')?.target,'500 m');
+ assert.equal(programItems(expert)[0].category,'Aerobic');
 });

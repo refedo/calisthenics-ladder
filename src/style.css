@@ -141,3 +141,21 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .rep-categories span{font-size:.88rem}
 .rep-categories strong{margin-left:.25rem}
 .rep-tracker .section-head select{width:auto;max-width:55%;font-size:.85rem}
+
+/* Single-tap result adjustments and consolidated volume. */
+.exercise-row{flex-wrap:wrap}
+.exercise-row .quick-log{flex-basis:100%;padding-left:2.5rem;min-width:0}
+.quick-value{background:transparent;border:1px solid #566940;border-radius:8px;padding:.45rem .7rem;color:var(--accent,#c5f45c);font:inherit;font-size:.85rem;text-align:left;cursor:pointer}
+.quick-value span{margin-left:.4rem}
+.quick-reps{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem}
+.quick-reps label{flex:1;min-width:110px;margin:0}
+.quick-reps input{width:100%;min-width:0}
+.muscle-rows{display:grid;gap:.4rem;margin-top:.85rem}
+.muscle-rows>div{display:flex;justify-content:space-between;gap:.5rem;font-size:.86rem}
+.muscle-rows span{color:var(--muted,#a2ada0)}
+.progress-subhead{margin-top:1.4rem}
+@media(max-width:600px){.exercise-row .quick-log{padding-left:2.2rem}.muscle-volume{grid-template-columns:repeat(2,minmax(0,1fr))}.muscle-rows>div{font-size:.8rem}}
+.exercise-row .quick-log{padding-bottom:.75rem;padding-right:.75rem}
+.exercise-row .quick-reps label{display:flex;flex-direction:column;padding:0;gap:.3rem;align-items:stretch;cursor:default}
+.exercise-row .quick-reps label input{width:100%;height:auto;min-height:40px;padding:.45rem .6rem}
+.muscle-volume{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

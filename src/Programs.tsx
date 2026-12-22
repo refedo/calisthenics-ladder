@@ -1,10 +1,11 @@
 import {useEffect,useMemo,useState} from 'react';
 import {supabase} from './supabase';
 import {LEVELS} from './scoring';
-import {CATEGORIES,FOCUSES,trainingToday} from './training';
+import {CATEGORIES,FOCUSES,trainingToday,classifyMovement} from './training';
 import type {TrainingCategory} from './training';
 import {DEMO_PROGRAMS,WEEKDAYS,emptyTemplate,emptyExercise,exerciseLibrary,parseProgramImport,validateProgram} from './programs';
 import type {ProgramExercise,ProgramLevel,ProgramSelection,ProgramTemplate} from './programs';
+import {MovementPicker} from './MovementPicker';
 const err=(e:unknown)=>(e as {message?:string}).message??String(e);
 const fields='id,theme,title,collection,level,source_on,weekday,notes,exercises,published';
 const labelDate=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
@@ -20,14 +21,14 @@ export function Programs({demo,userId,recommended,onUse,onAssess}:{demo:boolean;
     if(!supabase||!userId)throw Error('Sign in first.');
     const [p,m]=await Promise.all([supabase.from('program_templates').select(fields).order('source_on',{ascending:false,nullsFirst:false}),supabase.from('program_managers').select('user_id').eq('user_id',userId).maybeSingle()]);
     if(p.error)throw p.error;if(m.error)throw m.error;
-    if(active){setRows((p.data??[]) as ProgramTemplate[]);setManager(!!m.data);}
+    if(active){setRows(((p.data??[]) as ProgramTemplate[]).map(t=>({...t,exercises:t.exercises.map(classifyMovement)})));setManager(!!m.data);}
    }catch(e){if(active)setError(err(e));}
    finally{if(active)setLoading(false);}
   }
   void load();return()=>{active=false;};
  },[demo,userId,retry]);
  const published=rows.filter(t=>t.published);
- const library=useMemo(()=>exerciseLibrary(manager&&view==='manage'?rows:published),[rows,manager,view]);
+ const library=useMemo(()=>exerciseLibrary(manager&&view==='manage'?rows:published,editor?.level),[rows,manager,view,editor?.level]);
  const visible=published.filter(t=>(level==='All'||t.level===level)&&(collection==='All'||t.collection===collection)&&[t.title,t.collection,...t.exercises.map(e=>e.name)].some(v=>v.toLowerCase().includes(query.toLowerCase())));
  const collections=[...new Set(published.map(t=>t.collection))];
  async function save(t:ProgramTemplate){
@@ -80,13 +81,13 @@ export function Programs({demo,userId,recommended,onUse,onAssess}:{demo:boolean;
   </section>
   {editor&&<form className="panel program-editor" onSubmit={e=>{e.preventDefault();void save(editor);}}>
    <div className="section-head"><h3>{editor.title||'New session'}</h3><button type="button" className="link" disabled={busy} onClick={()=>setEditor(null)}>Close editor</button></div>
-   <div className="fields"><label>Title<input required maxLength={100} value={editor.title} onChange={e=>setEditor({...editor,title:e.target.value})}/></label><label>Collection<input required maxLength={80} value={editor.collection} onChange={e=>setEditor({...editor,collection:e.target.value})}/></label><label>Level<select value={editor.level} onChange={e=>setEditor({...editor,level:e.target.value as ProgramLevel})}>{LEVELS.map(l=><option key={l}>{l}</option>)}</select></label><label>Original date (optional)<input type="date" value={editor.source_on??''} onChange={e=>setEditor({...editor,source_on:e.target.value||null})}/></label><label>Suggested weekday<select value={editor.weekday??''} onChange={e=>setEditor({...editor,weekday:e.target.value===''?null:Number(e.target.value)})}><option value="">Any day</option>{WEEKDAYS.map((d,i)=><option key={d} value={i}>{d}</option>)}</select></label></div>
+   <div className="fields"><label>Title<input required maxLength={100} value={editor.title} onChange={e=>setEditor({...editor,title:e.target.value})}/></label><label>Collection<input required maxLength={80} value={editor.collection} onChange={e=>setEditor({...editor,collection:e.target.value})}/></label><label>Level<select value={editor.level} onChange={e=>{const level=e.target.value as ProgramLevel;setEditor({...editor,level,exercises:editor.exercises.map(x=>({...x,target:'',block:''}))});}}>{LEVELS.map(l=><option key={l}>{l}</option>)}</select></label><label>Original date (optional)<input type="date" value={editor.source_on??''} onChange={e=>setEditor({...editor,source_on:e.target.value||null})}/></label><label>Suggested weekday<select value={editor.weekday??''} onChange={e=>setEditor({...editor,weekday:e.target.value===''?null:Number(e.target.value)})}><option value="">Any day</option>{WEEKDAYS.map((d,i)=><option key={d} value={i}>{d}</option>)}</select></label></div>
    <label>Session notes / source uncertainty<textarea maxLength={2000} value={editor.notes} onChange={e=>setEditor({...editor,notes:e.target.value})}/></label>
-   <h4>Exercises and planned targets</h4>
+   <h4>Exercises and planned targets</h4><p className="small muted">Choose a movement to fill its category, focus and matching-level target. Review the target for this session; a movement without a matching-level target remains blank.</p>
    {editor.exercises.map((e,i)=><div key={i} className="program-edit-exercise"><div className="section-head"><h3>Exercise {i+1}</h3><button type="button" className="link" disabled={editor.exercises.length<=1||busy} onClick={()=>setEditor({...editor,exercises:editor.exercises.filter((_,j)=>j!==i)})}>Remove</button></div>
-    <div className="fields"><label>Exercise<input value={e.name} required maxLength={100} onChange={ev=>editExercise(i,{name:ev.target.value})}/></label><label>Category<select value={e.category} onChange={ev=>editExercise(i,{category:ev.target.value as TrainingCategory,focus:'General'})}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={e.focus} onChange={ev=>editExercise(i,{focus:ev.target.value})}>{FOCUSES[e.category].map(f=><option key={f}>{f}</option>)}</select></label><label>Block / circuit<input maxLength={100} value={e.block} onChange={ev=>editExercise(i,{block:ev.target.value})} placeholder="e.g. AMRAP 12 min"/></label><label>Planned target<input maxLength={300} value={e.target} onChange={ev=>editExercise(i,{target:ev.target.value})} placeholder="Sets, reps, hold, weight, distance"/></label></div>
+    <div className="fields"><MovementPicker name={e.name} library={library} disabled={busy} onSelect={movement=>editExercise(i,movement)} onCustom={name=>editExercise(i,name?{name}:{name,category:'Push',focus:'General',target:'',block:''})}/><label>Category<select value={e.category} onChange={ev=>editExercise(i,{category:ev.target.value as TrainingCategory,focus:FOCUSES[ev.target.value as TrainingCategory][0]})}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={e.focus} onChange={ev=>editExercise(i,{focus:ev.target.value})}>{FOCUSES[e.category].map(f=><option key={f}>{f}</option>)}</select></label><label>Block / circuit<input maxLength={100} value={e.block} onChange={ev=>editExercise(i,{block:ev.target.value})} placeholder="e.g. AMRAP 12 min"/></label><label>Planned target<input maxLength={300} value={e.target} onChange={ev=>editExercise(i,{target:ev.target.value})} placeholder="Sets, reps, hold, weight, distance"/></label></div>
    </div>)}
-   <div className="program-card-actions"><button type="button" className="secondary compact" disabled={editor.exercises.length>=50||busy} onClick={()=>setEditor({...editor,exercises:[...editor.exercises,emptyExercise()]})}>+ Add exercise</button><label className="inline-library">Add from library<select value="" disabled={editor.exercises.length>=50||busy} onChange={e=>{const source=library[Number(e.target.value)];if(source)setEditor({...editor,exercises:[...editor.exercises,{...source,target:'',block:''}]});}}><option value="">Choose movement</option>{library.map((e,i)=><option key={i} value={i}>{e.name} · {e.category}</option>)}</select></label></div>
+   <div className="program-card-actions"><button type="button" className="secondary compact" disabled={editor.exercises.length>=50||busy} onClick={()=>setEditor({...editor,exercises:[...editor.exercises,emptyExercise()]})}>+ Add exercise</button></div>
    <label className="check-label program-publish"><input type="checkbox" checked={editor.published} onChange={e=>setEditor({...editor,published:e.target.checked})}/> Publish to signed-in athletes after reviewing movement choices and targets</label>
    <button className="primary compact" disabled={busy}>{busy?'Saving…':editor.published?'Save & publish':'Save draft'}</button>
   </form>}
