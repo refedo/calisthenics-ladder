@@ -5,7 +5,7 @@ A lightweight, mobile-friendly community tracker for strength, calisthenics skil
 ## MVP
 
 - Supabase email/password account creation, email confirmation, sign-in, password reset and sign-out
-- Private athlete-specific assessment and body-measurement history
+- Private athlete-specific assessment and body-measurement history, optional smart-scale readings and scale-reported body-type matrix
 - Deterministic Calisthenics Index (CI) and qualification gates
 - Monthly trends; multiple dated records are allowed, and the latest per calendar month feeds charts
 - Skill readiness and progression suggestions
@@ -27,13 +27,19 @@ Without Supabase variables the app runs in clearly labeled local-only demo mode.
 ## Connect the database and live accounts
 
 1. Create a fresh Supabase project.
-2. Open the SQL Editor and run [supabase/schema.sql](supabase/schema.sql) once. It creates three tables, RLS policies and a narrow opt-in leaderboard view. Use a new project, not a production database.
+2. Open the SQL Editor and run [supabase/schema.sql](supabase/schema.sql) once. It creates three tables, RLS policies and a narrow opt-in leaderboard view. Use a new project, not a production database. Then run [supabase/upgrade_body_composition.sql](supabase/upgrade_body_composition.sql) once.
 3. Under Authentication, enable email/password sign-up. Keep email confirmation enabled. Configure the website URL and allowed redirects to your local development URL and production domain. Set up custom SMTP before inviting gym members: Supabase’s built-in mail service is restricted to project-team addresses. See https://supabase.com/docs/guides/auth/auth-smtp.
 4. Set the environment variables in `.env.local` (copy `.env.example`):
    - `VITE_SUPABASE_URL` — Project URL
    - `VITE_SUPABASE_PUBLISHABLE_KEY` — publishable/anon key only
 5. Restart the dev server. Create two test accounts and confirm both email addresses. Log different assessments, opt in, and verify each sees the other's score without seeing private measurements.
 6. For Vercel, import the GitHub repository as a Vite project (`npm run build`, output `dist`). Set the same two environment variables in the host dashboard, then add the deployed domain to the Supabase Auth settings. Use deployment defaults; no server-side secret key is needed.
+
+### Upgrade an existing installation
+
+Run [supabase/upgrade_body_composition.sql](supabase/upgrade_body_composition.sql) once in the existing project's SQL Editor **before** deploying the updated frontend. Do not re-run the initial schema. The upgrade preserves existing measurements and row-level ownership policies, extends weight precision to 0.01 kg, and adds optional scale fields. It changes the existing non-empty-record constraint to permit a scale-only record. Verify the migration before merging the frontend.
+
+In Assessment → Body measurements, users can enter any combination of tape and scale readings, including BMI, body fat, muscle mass, water, visceral fat, bone mass, BMR, protein, subcutaneous fat, fat level and the scale's reported body type. The dashboard matrix highlights the last manually reported category; it does not assume device-specific thresholds or classify people based on BMI alone. Progress charts show the latest available value of each metric per month, and history shows every dated check-in. No body measurements or classifications affect the CI or leaderboard.
 
 Never put database passwords, service-role keys or personal data in this public repository. Client connectivity uses the publishable key with RLS; the database calculates leaderboard points from assessment rows, not a score sent by the client.
 
@@ -77,4 +83,5 @@ The leaderboard shows only display names, CI, level, last test date and score im
 ## Tests and scope
 
 `npm test` checks scoring limits, gating, progressions, monthly aggregation and the SQL schema in an embedded PostgreSQL instance (mock Auth identity, two-account RLS isolation, score calculation and leaderboard opt-in). Real email confirmation and hosted Supabase authentication still require a live project for final verification. Skill prerequisites are suggestions, not clinical or coaching standards. The MVP deliberately excludes payments, public profiles, social feeds and admin tooling.
+
 

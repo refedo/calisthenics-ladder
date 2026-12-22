@@ -8,16 +8,36 @@ export const SKILLS = [
   ['front_lever','Front lever',20,'sec'], ['back_lever','Back lever',20,'sec'],
   ['l_sit','L-sit',30,'sec'], ['human_flag','Human flag',15,'sec'], ['planche','Planche',10,'sec'],
 ] as const;
-export const BODY = [
-  ['weight_kg','Weight','kg'],['waist_cm','Waist','cm'],['chest_cm','Chest','cm'],
-  ['thigh_cm','Thigh','cm'],['forearm_cm','Forearm','cm'],['upper_arm_cm','Upper arm','cm'],
+export const SCALE = [
+  ['weight_kg','Weight','kg'],['bmi','BMI',''],['body_fat_pct','Body fat','%'],
+  ['muscle_mass_kg','Muscle mass','kg'],['body_water_pct','Body water','%'],
+  ['visceral_fat','Visceral fat','index'],['bone_mass_kg','Bone mass','kg'],
+  ['bmr_kcal','BMR','kcal/day'],['protein_pct','Protein','%'],
+  ['subcutaneous_fat_pct','Subcutaneous fat','%'],['fat_level','Fat level','index'],
 ] as const;
+export const CIRCUMFERENCE = [
+  ['waist_cm','Waist','cm'],['chest_cm','Chest','cm'],['thigh_cm','Thigh','cm'],
+  ['forearm_cm','Forearm','cm'],['upper_arm_cm','Upper arm','cm'],
+] as const;
+export const BODY = [...SCALE,...CIRCUMFERENCE] as const;
+export const BODY_TYPES = [
+  ['Edematous obese','Muscular overweight','Overweight muscular'],
+  ['Lack of exercise','Standard','Standard muscular'],
+  ['Lean','Lean muscular','Muscular'],
+] as const;
+export type BodyType=typeof BODY_TYPES[number][number];
+export function bodyBounds(key:BodyKey){
+  if(CIRCUMFERENCE.some(([k])=>k===key))return {min:0.1,max:998.9,step:0.1};
+  if(key.endsWith('_pct'))return {min:0,max:100,step:0.01};
+  if(key==='bmr_kcal')return {min:0.01,max:99999.99,step:0.01};
+  return {min:key==='weight_kg'||key==='bmi'?0.01:0,max:998.99,step:0.01};
+}
 export type StrengthKey=typeof STRENGTH[number][0];
 export type SkillKey=typeof SKILLS[number][0];
 export type BodyKey=typeof BODY[number][0];
 export type Values=Record<StrengthKey|SkillKey,number>;
 export type Assessment=Values&{id?:string;tested_on:string};
-export type Measurement=Partial<Record<BodyKey,number|null>>&{id?:string;measured_on:string};
+export type Measurement=Partial<Record<BodyKey,number|null>>&{id?:string;measured_on:string;body_type?:BodyType|null};
 export const LEVELS=['Beginner','Novice','Intermediate','Advanced','Expert','Elite'] as const;
 export const MIN=[0,25,45,65,75,90];
 export const MAX=[24,44,64,74,89,100];
@@ -61,4 +81,12 @@ export function monthly<T>(rows:T[],date:(row:T)=>string):T[]{
 export function previousMonth(date:string){
   const [y,m]=date.split('-').map(Number);
   return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`;
+}
+
+
+// Take the latest actual value for each metric within a month, even if a
+// subsequent partial check-in leaves that metric blank.
+export function bodyTrend(rows:Measurement[],key:BodyKey){
+  return monthly(rows.filter(row=>row[key]!=null),row=>row.measured_on)
+    .map(row=>({date:row.measured_on,value:Number(row[key])}));
 }
