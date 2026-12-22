@@ -7,7 +7,7 @@ export const FOCUSES:Record<TrainingCategory,readonly string[]>={
  Core:['General','Abdominals','Obliques','Lower back'],
  Other:['General','Skill practice','Mobility','Warm-up','Conditioning']
 };
-export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null};
+export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number};
 export type TrainingSession={trained_on:string;items:TrainingItem[]};
 
 export const DEFAULT_TRAINING_DAYS=[6,1,3] as const;
@@ -38,7 +38,7 @@ export function reusableSession(rows:TrainingSession[],date:string){
  ??others.find(r=>weekday(r.trained_on)===weekday(date))
  ??others.find(r=>r.trained_on<date)??others[0];
 }
-export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false}));
+export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,...(i.template_id?{sets:null,details:''}:{})}));
 
 
 // Training exposure, not an estimate of muscle strength, tonnage or optimal volume.

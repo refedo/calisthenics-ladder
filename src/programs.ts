@@ -1,0 +1,50 @@
+import {LEVELS} from './scoring.ts';
+import {CATEGORIES,FOCUSES} from './training.ts';
+import type {TrainingCategory,TrainingItem} from './training.ts';
+export type ProgramLevel=typeof LEVELS[number];
+export type ProgramExercise={name:string;category:TrainingCategory;focus:string;target:string;block:string};
+export type ProgramTemplate={id:string;theme:string;title:string;collection:string;level:ProgramLevel;source_on:string|null;weekday:number|null;notes:string;exercises:ProgramExercise[];published:boolean};
+export type ProgramSelection={template:ProgramTemplate;date:string};
+export const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+export const emptyExercise=():ProgramExercise=>({name:'',category:'Push',focus:'General',target:'',block:''});
+export const emptyTemplate=():ProgramTemplate=>({id:crypto.randomUUID(),theme:crypto.randomUUID(),title:'',collection:'Training programs',level:'Beginner',source_on:null,weekday:null,notes:'',exercises:[emptyExercise()],published:false});
+const field=(v:unknown,max:number,required=false):v is string=>typeof v==='string'&&v.length<=max&&(!required||v.trim().length>0);
+const dateOK=(s:unknown)=>s===null||(typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&!Number.isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s);
+export function validateProgram(value:unknown):ProgramTemplate{
+ const t=value as ProgramTemplate;
+ if(!t||!field(t.id,80,true)||!field(t.theme,80,true)||!field(t.title,100,true)||!field(t.collection,80,true)||!LEVELS.includes(t.level)||!dateOK(t.source_on)||!(t.weekday===null||(Number.isInteger(t.weekday)&&t.weekday>=0&&t.weekday<=6))||!field(t.notes,2000)||!Array.isArray(t.exercises)||t.exercises.length<1||t.exercises.length>50||typeof t.published!=='boolean')throw Error('Invalid session template: check title, level, date and exercise count.');
+ for(const e of t.exercises){
+  if(!e||!field(e.name,100,true)||!CATEGORIES.includes(e.category)||!field(e.focus,50,true)||!FOCUSES[e.category].includes(e.focus)||!field(e.target,300)||!field(e.block,100))throw Error('Invalid exercise in '+t.title+'. Check category, focus and target.');
+ }
+ if(t.published&&t.exercises.some(e=>!e.target.trim()||/not recorded|unclear|confirm/i.test(e.target)))throw Error('Resolve missing or uncertain exercise targets before publishing '+t.title+'.');
+ return {id:t.id,theme:t.theme,title:t.title,collection:t.collection,level:t.level,source_on:t.source_on,weekday:t.weekday,notes:t.notes,exercises:t.exercises.map(e=>({name:e.name,category:e.category,focus:e.focus,target:e.target,block:e.block})),published:t.published};
+}
+export function parseProgramImport(raw:string):ProgramTemplate[]{
+ const data=JSON.parse(raw);
+ if(data?.format!=='calisthenics-ladder-programs-v1'||!Array.isArray(data.sessions)||data.sessions.length<1||data.sessions.length>100)throw Error('Select a Calisthenics Ladder program import (1–100 templates).');
+ const rows=data.sessions.map((t:unknown)=>validateProgram({...t as ProgramTemplate,published:false}));
+ if(new Set(rows.map((t:ProgramTemplate)=>t.id)).size!==rows.length||new Set(rows.map((t:ProgramTemplate)=>[t.theme,t.level].join('|'))).size!==rows.length)throw Error('Duplicate template ID or theme/level in import.');
+ return rows;
+}
+export function programItems(t:ProgramTemplate,id:()=>string=()=>crypto.randomUUID()):TrainingItem[]{
+ return t.exercises.map((e,index)=>({id:id(),name:e.name,category:e.category,focus:e.focus,details:'',sets:null,done:false,target:e.target,block:e.block,template_id:t.id,template_level:t.level,template_index:index}));
+}
+export function addProgramItems(existing:TrainingItem[],t:ProgramTemplate,id?:()=>string){
+ const missing=programItems(t,id).filter(e=>!existing.some(i=>i.template_id===t.id&&i.template_index===e.template_index));
+ if(existing.length+missing.length>50)throw Error('A session can contain at most 50 exercises. Remove an entry or use a different date.');
+ return [...existing,...missing];
+}
+export function exerciseLibrary(rows:ProgramTemplate[]){
+ const items=new Map<string,ProgramExercise>();
+ for(const t of rows)for(const e of t.exercises){const key=e.category+'|'+e.name.trim().toLowerCase();if(!items.has(key))items.set(key,e);}
+ return [...items.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+// Generic sample only; real archive data is imported privately by a program manager.
+export const DEMO_PROGRAMS:ProgramTemplate[]=[
+ {id:'demo-foundation-a',theme:'demo-a',title:'Foundation A · Pull & control',collection:'Foundation',level:'Beginner',source_on:null,weekday:6,notes:'Sample, not a personal prescription. Use a stable setup and easy, controlled movements; adjust to your ability.',published:true,exercises:[
+  {name:'Supported rows',category:'Pull',focus:'Upper back',target:'1–2 easy sets; stop before loss of form',block:'Strength'},
+  {name:'Wall push-ups',category:'Push',focus:'Chest',target:'1–2 easy sets',block:'Strength'},
+  {name:'Chair sit-to-stand',category:'Legs',focus:'Quads',target:'1–2 easy sets',block:'Strength'},
+  {name:'Dead bug',category:'Core',focus:'Abdominals',target:'Short controlled sets',block:'Control'}
+ ]}
+];
