@@ -38,3 +38,68 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .matrix-band{white-space:nowrap}
 .matrix-x{padding-left:56px}
 @media(max-width:620px){.matrix-row{grid-template-columns:42px repeat(3,minmax(0,1fr))}.matrix-x{padding-left:46px}.matrix-cell{min-height:80px}}
+
+
+/* Training check-ins: calendar and automatically saved workout checklist. */
+.training-cta,.training-summary{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.training-cta{border-color:#405735;background:linear-gradient(110deg,#293824,#1b211c)}
+.training-cta p,.training-summary p{margin:5px 0 0}
+.training-summary{margin-bottom:18px}
+.training-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.calendar-nav{display:flex;gap:5px}
+.calendar-nav button{min-width:38px;padding:5px 10px;font-size:20px;line-height:1}
+.training-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
+.training-stats>div{background:#161d17;border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:3px}
+.training-stats strong{font-size:29px;line-height:1;color:var(--accent)}
+.training-stats>div+div strong{color:#e7aa62}
+.training-stats small{color:var(--muted)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{color:var(--muted);font-size:10px;text-align:center;padding:4px 0 7px;font-weight:700}
+.calendar-day{background:#151b16;color:var(--muted);border:1px solid #323c33;border-radius:7px;min-height:43px;padding:4px 1px;display:grid;place-content:center;gap:0;line-height:1.1;font-weight:650;font-size:13px}
+.calendar-day span{min-height:11px;font-size:13px;line-height:1}
+.calendar-day.planned{border-color:#647856;color:#e5eddd}
+.calendar-day.partial{background:#514023;color:#ffdc99;border-color:#8f6b35}
+.calendar-day.completed{background:var(--accent);color:#17220c;border-color:var(--accent)}
+.calendar-day.selected{outline:2px solid #f4f7ed;outline-offset:1px}
+.calendar-day.current{font-weight:900}
+.calendar-day:disabled{opacity:.35}
+.calendar-legend{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 4px;font-size:11px;color:var(--muted)}
+.calendar-legend>span{display:flex;align-items:center;gap:5px}
+.calendar-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend-done{background:var(--accent)}.legend-progress{background:#e7aa62}.legend-planned{border:1px solid #647856}
+.training-calendar>p{margin-bottom:0}
+.training-progress{margin:6px 0 16px;font-size:13px}
+.training-progress>div:first-child{display:flex;align-items:center;gap:5px;margin-bottom:8px;color:var(--muted)}
+.training-progress strong{color:var(--text);font-size:17px}
+.training-progress span{margin-left:auto;color:var(--accent)}
+.session-success{background:#283b23;color:var(--accent);font-weight:750;border:1px solid #536b32;border-radius:8px;padding:12px;margin:12px 0}
+.exercise-list{display:grid;gap:7px;margin:10px 0 14px}
+.exercise-row{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#161d17;overflow:hidden}
+.exercise-row.checked{border-color:#4d6733;background:#263421}
+.exercise-row label{flex:1;flex-direction:row;align-items:center;padding:12px;gap:10px;cursor:pointer;min-width:0}
+.exercise-row label input{width:21px;height:21px;flex:none;margin:0}
+.exercise-row label span{display:grid;gap:3px;overflow-wrap:anywhere}
+.exercise-row small{color:var(--muted);font-weight:400}
+.exercise-row.checked strong{color:var(--accent)}
+.exercise-remove{color:var(--muted);font-size:24px;padding:8px 13px;flex:none}
+.training-empty{margin:12px 0}
+.reuse-workout{width:100%;white-space:normal;text-align:left}
+.training-add{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;display:grid;gap:10px}
+.training-add button{justify-self:start}
+.training-save{margin-top:12px}
+@media(max-width:1000px){.training-grid{grid-template-columns:1fr}}
+@media(max-width:620px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}nav button{font-size:9px}.calendar-grid{gap:4px}.calendar-day{min-height:40px}.training-cta{align-items:start;flex-direction:column}.training-cta button{width:100%}.training-summary h2{font-size:21px}.training-summary{align-items:start}}
+.training-form-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.training-form-pair select{width:100%}
+.exercise-edit{padding:10px 7px;flex:none}
+.training-editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.category-card{padding:13px;background:#161d17;border:1px solid var(--line);border-radius:9px;min-width:0}
+.category-card h3{font-size:15px}
+.category-count{font-size:30px;font-weight:800;color:var(--accent);letter-spacing:-.8px;line-height:1.2;margin:8px 0}
+.category-count small{font-size:11px;color:var(--muted);letter-spacing:0;font-weight:500}
+.category-card p{font-size:12px;margin:8px 0}
+.focus-list{display:grid;gap:4px}
+.focus-list span{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.focus-list b{color:var(--text)}
+@media(max-width:920px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
