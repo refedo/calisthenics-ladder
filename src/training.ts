@@ -7,7 +7,7 @@ export const FOCUSES:Record<TrainingCategory,readonly string[]>={
  Core:['General','Abdominals','Obliques','Lower back'],
  Other:['General','Skill practice','Mobility','Warm-up','Conditioning']
 };
-export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number};
+export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null};
 export type TrainingSession={trained_on:string;items:TrainingItem[]};
 
 export const DEFAULT_TRAINING_DAYS=[6,1,3] as const;
@@ -38,8 +38,65 @@ export function reusableSession(rows:TrainingSession[],date:string){
  ??others.find(r=>weekday(r.trained_on)===weekday(date))
  ??others.find(r=>r.trained_on<date)??others[0];
 }
-export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,...(i.template_id?{sets:null,details:''}:{})}));
+export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,actual_reps:null,...(i.template_id?{sets:null,details:''}:{})}));
 
+
+// Repetition totals are only credited when an athlete confirms a completed entry.
+// Do not infer repetitions from times, distances, ranges, AMRAPs or ambiguous notation.
+export const repNumber=(n:unknown):number|null=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<=100000?n:null;
+export function plannedRepCount(target?:string,block?:string):number|null{
+ const t=(target??'').trim().toLowerCase(),b=(block??'').toLowerCase();
+ if(!t||/not specified|not recorded|unclear|amrap|max[- ]?rep/.test(t)||/amrap/.test(b))return null;
+ // Reject mixed rep prescriptions and extra reps; these require actual totals.
+ if((t.match(/\breps?\b/g)??[]).length!==1||/extra rep|each\s+(weight|leg|side)|per\s+(leg|side|weight)/.test(t))return null;
+ const per=t.match(/^(\d+)\s+reps?\s+per\s+(round|set)\b/);
+ if(per){
+  const rounds=b.match(/\b(\d+)\s+(rounds?|sets?)\b/);
+  return rounds&&rounds[2].startsWith(per[2])?repNumber(Number(per[1])*Number(rounds[1])):null;
+ }
+ if(/\bper\b/.test(t)||/\breps?\s*(?:[×x]|[+])\s*\d/.test(t))return null;
+ const multi=t.match(/^(?:\d+(?:\.\d+)?\s*kg\s*·\s*)?(\d+)\s*(?:rounds?\s*)?[×x]\s*(\d+)\s+reps?\b/);
+ if(multi)return repNumber(Number(multi[1])*Number(multi[2]));
+ const ladder=t.match(/^(\d+(?:-\d+){2,})\s+reps?\b/);
+ if(ladder){const nums=ladder[1].split('-').map(Number);return nums.every((n,i)=>i===0||n<nums[i-1])?repNumber(nums.reduce((a,b)=>a+b,0)):null;}
+ const fixed=t.match(/^(\d+)\s+reps?\b/);
+ return fixed?repNumber(Number(fixed[1])):null;
+}
+export const itemPlannedReps=(i:TrainingItem)=>repNumber(i.planned_reps)??plannedRepCount(i.target,i.block);
+export function setTrainingDone(i:TrainingItem,done:boolean):TrainingItem{
+ return {...i,done,actual_reps:repNumber(i.actual_reps)??(done&&!i.done?itemPlannedReps(i):null)};
+}
+function normalizedExercise(name:string){
+ return name.trim().toLowerCase().replace(/\b(push|pull|chin|sit|muscle)[ -]?ups?\b/g,'$1-up').replace(/\bdips\b/g,'dip').replace(/\s+/g,' ');
+}
+export const REP_FAMILIES=['Push-up variants','Pull-up variants','Chin-up variants','Dip variants'] as const;
+function repFamily(name:string,category?:TrainingCategory){
+ const n=normalizedExercise(name);
+ if(n.includes('/')||/\bor\b/.test(n))return null;
+ if(category==='Push'&&/\bpush-up\b/.test(n))return REP_FAMILIES[0];
+ if(category==='Pull'&&/\bpull-up\b/.test(n))return REP_FAMILIES[1];
+ if(category==='Pull'&&/\bchin-up\b/.test(n))return REP_FAMILIES[2];
+ if(category==='Push'&&/\bdip\b/.test(n))return REP_FAMILIES[3];
+ return null;
+}
+export function repetitionSummary(rows:TrainingSession[]){
+ const families=REP_FAMILIES.map(name=>({name,reps:0}));
+ const categories=CATEGORIES.map(name=>({name,reps:0}));
+ const exercises=new Map<string,{name:string;category:string;reps:number}>();
+ let total=0,unrecorded=0;
+ for(const row of rows)for(const item of row.items){
+  if(!item.done)continue;
+  const reps=repNumber(item.actual_reps);
+  if(reps===null){unrecorded++;continue;}
+  total+=reps;
+  const category=categories.find(c=>c.name===item.category);if(category)category.reps+=reps;
+  const family=families.find(f=>f.name===repFamily(item.name,item.category));if(family)family.reps+=reps;
+  const key=(item.category??'Uncategorized')+'|'+normalizedExercise(item.name);
+  const x=exercises.get(key)??{name:item.name,category:item.category??'Uncategorized',reps:0};
+  x.reps+=reps;exercises.set(key,x);
+ }
+ return {total,unrecorded,families,categories,exercises:[...exercises.values()].sort((a,b)=>b.reps-a.reps||a.name.localeCompare(b.name))};
+}
 
 // Training exposure, not an estimate of muscle strength, tonnage or optimal volume.
 export function trainingCoverage(rows:TrainingSession[],end:string,days=28){

@@ -1,5 +1,5 @@
 import {LEVELS} from './scoring.ts';
-import {CATEGORIES,FOCUSES} from './training.ts';
+import {CATEGORIES,FOCUSES,plannedRepCount} from './training.ts';
 import type {TrainingCategory,TrainingItem} from './training.ts';
 export type ProgramLevel=typeof LEVELS[number];
 export type ProgramExercise={name:string;category:TrainingCategory;focus:string;target:string;block:string};
@@ -27,12 +27,15 @@ export function parseProgramImport(raw:string):ProgramTemplate[]{
  return rows;
 }
 export function programItems(t:ProgramTemplate,id:()=>string=()=>crypto.randomUUID()):TrainingItem[]{
- return t.exercises.map((e,index)=>({id:id(),name:e.name,category:e.category,focus:e.focus,details:'',sets:null,done:false,target:e.target,block:e.block,template_id:t.id,template_level:t.level,template_index:index}));
+ return t.exercises.map((e,index)=>({id:id(),name:e.name,category:e.category,focus:e.focus,details:'',sets:null,done:false,planned_reps:plannedRepCount(e.target,e.block),actual_reps:null,target:e.target,block:e.block,template_id:t.id,template_level:t.level,template_index:index}));
 }
 export function addProgramItems(existing:TrainingItem[],t:ProgramTemplate,id?:()=>string){
  const missing=programItems(t,id).filter(e=>!existing.some(i=>i.template_id===t.id&&i.template_index===e.template_index));
  if(existing.length+missing.length>50)throw Error('A session can contain at most 50 exercises. Remove an entry or use a different date.');
  return [...existing,...missing];
+}
+export function archivedProgramsForDate(rows:ProgramTemplate[],date:string){
+ return rows.filter(t=>t.published&&t.source_on===date).sort((a,b)=>a.id.localeCompare(b.id));
 }
 export function exerciseLibrary(rows:ProgramTemplate[]){
  const items=new Map<string,ProgramExercise>();
