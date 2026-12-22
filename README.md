@@ -5,7 +5,7 @@ A lightweight, mobile-friendly community tracker for strength, calisthenics skil
 ## MVP
 
 - Supabase email/password account creation, email confirmation, sign-in, password reset and sign-out
-- Private athlete-specific assessment and body-measurement history, optional smart-scale readings and scale-reported body-type matrix
+- Private athlete-specific assessment and body-measurement history, optional smart-scale readings and automatically calculated body composition matrix
 - Deterministic Calisthenics Index (CI) and qualification gates
 - Monthly trends; multiple dated records are allowed, and the latest per calendar month feeds charts
 - Skill readiness and progression suggestions
@@ -37,9 +37,11 @@ Without Supabase variables the app runs in clearly labeled local-only demo mode.
 
 ### Upgrade an existing installation
 
-Run [supabase/upgrade_body_composition.sql](supabase/upgrade_body_composition.sql) once in the existing project's SQL Editor **before** deploying the updated frontend. Do not re-run the initial schema. The upgrade preserves existing measurements and row-level ownership policies, extends weight precision to 0.01 kg, and adds optional scale fields. It changes the existing non-empty-record constraint to permit a scale-only record. Verify the migration before merging the frontend.
+Run [supabase/upgrade_body_composition.sql](supabase/upgrade_body_composition.sql) once in the existing project's SQL Editor **before** deploying the updated frontend. Do not re-run the initial schema. The upgrade preserves existing measurements and row-level ownership policies, extends weight precision to 0.01 kg, and adds optional height, muscle percentage and scale fields. It changes the existing non-empty-record constraint to permit a scale-only record. Verify the migration before merging the frontend.
 
-In Assessment → Body measurements, users can enter any combination of tape and scale readings, including BMI, body fat, muscle mass, water, visceral fat, bone mass, BMR, protein, subcutaneous fat, fat level and the scale's reported body type. The dashboard matrix highlights the last manually reported category; it does not assume device-specific thresholds or classify people based on BMI alone. Progress charts show the latest available value of each metric per month, and history shows every dated check-in. No body measurements or classifications affect the CI or leaderboard.
+In Assessment → Body measurements, users can enter any combination of tape and scale readings, including height, weight, BMI, body fat, total muscle mass or total muscle percentage, water, visceral fat, bone mass, BMR, protein, subcutaneous fat and fat level. BMI is calculated as weight / height² when both inputs are present. Total muscle percentage is calculated from mass / weight × 100, or mass from percentage × weight / 100. Only total muscle readings are comparable here, not skeletal-only muscle percentage.
+
+**Composition Matrix v1** is an independent, descriptive visualization, not a diagnostic scale or a device's proprietary classifier. Rows are body fat percentage (<20, 20–<30, ≥30), and columns are total muscle mass index (BMI × total muscle percentage / 100 = muscle mass / height²; <16, 16–<22, ≥22 kg/m²). These are provisional display bins, not validated norms, health targets, or age/sex-adjusted cutoffs. The matrix automatically highlights the applicable intersection using a complete same-date reading. No manual body type field is stored. Missing or inconsistent required values produce no classification. The dashboard shows the most recent complete classification and its date separately from the latest scale reading. Historical categories are calculated from the stored readings under v1. Progress charts show the latest available value of each metric per month, and history shows every dated check-in. No body measurements or classifications affect the CI or leaderboard.
 
 Never put database passwords, service-role keys or personal data in this public repository. Client connectivity uses the publishable key with RLS; the database calculates leaderboard points from assessment rows, not a score sent by the client.
 

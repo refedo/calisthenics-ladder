@@ -9,8 +9,8 @@ export const SKILLS = [
   ['l_sit','L-sit',30,'sec'], ['human_flag','Human flag',15,'sec'], ['planche','Planche',10,'sec'],
 ] as const;
 export const SCALE = [
-  ['weight_kg','Weight','kg'],['bmi','BMI',''],['body_fat_pct','Body fat','%'],
-  ['muscle_mass_kg','Muscle mass','kg'],['body_water_pct','Body water','%'],
+  ['weight_kg','Weight','kg'],['height_cm','Height','cm'],['bmi','BMI',''],['body_fat_pct','Body fat','%'],
+  ['muscle_mass_kg','Muscle mass','kg'],['muscle_pct','Muscle percentage','%'],['body_water_pct','Body water','%'],
   ['visceral_fat','Visceral fat','index'],['bone_mass_kg','Bone mass','kg'],
   ['bmr_kcal','BMR','kcal/day'],['protein_pct','Protein','%'],
   ['subcutaneous_fat_pct','Subcutaneous fat','%'],['fat_level','Fat level','index'],
@@ -20,13 +20,17 @@ export const CIRCUMFERENCE = [
   ['forearm_cm','Forearm','cm'],['upper_arm_cm','Upper arm','cm'],
 ] as const;
 export const BODY = [...SCALE,...CIRCUMFERENCE] as const;
+// Neutral descriptive display bands, not age/sex-adjusted reference ranges,
+// clinical cutoffs, body goals or a reproduction of a scale's proprietary model.
+export const BODY_MATRIX_V1 = {fat:[20,30],muscleIndex:[16,22]} as const;
 export const BODY_TYPES = [
-  ['Edematous obese','Muscular overweight','Overweight muscular'],
-  ['Lack of exercise','Standard','Standard muscular'],
-  ['Lean','Lean muscular','Muscular'],
+  ['Higher fat · Lower muscle index','Higher fat · Mid muscle index','Higher fat · Higher muscle index'],
+  ['Mid fat · Lower muscle index','Mid fat · Mid muscle index','Mid fat · Higher muscle index'],
+  ['Lower fat · Lower muscle index','Lower fat · Mid muscle index','Lower fat · Higher muscle index'],
 ] as const;
 export type BodyType=typeof BODY_TYPES[number][number];
 export function bodyBounds(key:BodyKey){
+  if(key==='height_cm')return {min:30,max:300,step:0.01};
   if(CIRCUMFERENCE.some(([k])=>k===key))return {min:0.1,max:998.9,step:0.1};
   if(key.endsWith('_pct'))return {min:0,max:100,step:0.01};
   if(key==='bmr_kcal')return {min:0.01,max:99999.99,step:0.01};
@@ -37,7 +41,45 @@ export type SkillKey=typeof SKILLS[number][0];
 export type BodyKey=typeof BODY[number][0];
 export type Values=Record<StrengthKey|SkillKey,number>;
 export type Assessment=Values&{id?:string;tested_on:string};
-export type Measurement=Partial<Record<BodyKey,number|null>>&{id?:string;measured_on:string;body_type?:BodyType|null};
+export type Measurement=Partial<Record<BodyKey,number|null>>&{id?:string;measured_on:string};
+type BodyNumbers=Partial<Record<BodyKey,number|null>>;
+function present(v:number|null|undefined):v is number{return typeof v==='number'&&Number.isFinite(v);}
+const rounded=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
+
+// Height and weight determine BMI; total muscle mass and total muscle percentage
+// are equivalent expressions of the same measurement. Don't use skeletal-only
+// muscle percentage to derive total muscle mass.
+export function deriveBodyNumbers(input:BodyNumbers):BodyNumbers{
+  const out={...input};
+  const w=input.weight_kg,h=input.height_cm,m=input.muscle_mass_kg,p=input.muscle_pct;
+  if(present(w)&&w>0&&present(h)&&h>0)out.bmi=rounded(w/(h/100)**2);
+  if(present(w)&&w>0){
+    if(present(m))out.muscle_pct=rounded(100*m/w);
+    else if(present(p)&&p>=0&&p<=100)out.muscle_mass_kg=rounded(w*p/100);
+  }
+  return out;
+}
+export function bodyConsistency(input:BodyNumbers):string|null{
+  const {weight_kg:w,muscle_mass_kg:m,muscle_pct:p,body_fat_pct:f}=input;
+  if(present(w)&&w>0&&present(m)&&m>w)return 'Muscle mass cannot exceed body weight. Check the units.';
+  if(present(w)&&w>0&&present(m)&&present(p)&&Math.abs(100*m/w-p)>0.5)return 'Muscle mass and percentage disagree. Check that both describe total muscle mass.';
+  const fraction=present(m)&&present(w)&&w>0?100*m/w:p;
+  if(present(f)&&present(fraction)&&f+fraction>100.5)return 'Body fat and muscle percentages exceed 100% combined. Check the readings and units.';
+  return null;
+}
+export function classifyBody(input:BodyNumbers){
+  if(bodyConsistency(input))return null;
+  const v=deriveBodyNumbers(input);
+  const {weight_kg:w,height_cm:h,body_fat_pct:f,muscle_mass_kg:m,muscle_pct:p}=v;
+  if(!present(w)||w<=0||!present(h)||h<30||h>300||!present(f)||f<0||f>100||
+     !present(m)||m<0||m>w||!present(p)||p<0||p>100)return null;
+  const bmi=w/(h/100)**2;
+  // BMI × the unrounded total muscle fraction = muscle kg / height².
+  const muscleIndex=bmi*(m/w);
+  const col=muscleIndex<BODY_MATRIX_V1.muscleIndex[0]?0:muscleIndex<BODY_MATRIX_V1.muscleIndex[1]?1:2;
+  const row=f<BODY_MATRIX_V1.fat[0]?2:f<BODY_MATRIX_V1.fat[1]?1:0;
+  return {type:BODY_TYPES[row][col],row,col,bmi:rounded(bmi),muscleIndex:rounded(muscleIndex),fatPct:f,musclePct:rounded(p),muscleMass:m};
+}
 export const LEVELS=['Beginner','Novice','Intermediate','Advanced','Expert','Elite'] as const;
 export const MIN=[0,25,45,65,75,90];
 export const MAX=[24,44,64,74,89,100];
@@ -87,6 +129,6 @@ export function previousMonth(date:string){
 // Take the latest actual value for each metric within a month, even if a
 // subsequent partial check-in leaves that metric blank.
 export function bodyTrend(rows:Measurement[],key:BodyKey){
-  return monthly(rows.filter(row=>row[key]!=null),row=>row.measured_on)
+  return monthly(rows.map(row=>({...row,...deriveBodyNumbers(row)})).filter(row=>row[key]!=null),row=>row.measured_on)
     .map(row=>({date:row.measured_on,value:Number(row[key])}));
 }

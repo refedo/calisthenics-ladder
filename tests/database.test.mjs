@@ -20,18 +20,20 @@ assert.deepEqual(parity.map(x=>x.ci),[score(zero).ci,score(max).ci,score(max).ci
 await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${A}',false);`);
 assert.equal((await db.query('select * from public.assessments')).rows.length,2);
 assert.equal((await db.query('select * from public.body_measurements')).rows.length,0);
-await db.query(`insert into public.body_measurements(user_id,measured_on,weight_kg,bmi,body_fat_pct,muscle_mass_kg,body_water_pct,visceral_fat,bone_mass_kg,bmr_kcal,protein_pct,subcutaneous_fat_pct,fat_level,body_type)
- values($1,'2025-11-03',77.35,24.2,17.5,59.1,58.2,7,3.1,1702,18.4,15,20,'Standard muscular')`,[A]);
+await db.query(`insert into public.body_measurements(user_id,measured_on,weight_kg,height_cm,bmi,body_fat_pct,muscle_mass_kg,muscle_pct,body_water_pct,visceral_fat,bone_mass_kg,bmr_kcal,protein_pct,subcutaneous_fat_pct,fat_level)
+ values($1,'2025-11-03',77.35,179,24.14,17.5,59.1,76.41,58.2,7,3.1,1702,18.4,15,20)`,[A]);
 let body=(await db.query('select * from public.body_measurements')).rows[0];
 assert.equal(Number(body.weight_kg),77.35);
 assert.equal(Number(body.body_fat_pct),17.5);
-assert.equal(body.body_type,'Standard muscular');
-await db.query("insert into public.body_measurements(user_id,measured_on,body_type) values($1,'2025-11-04','Lean muscular')",[A]);
+assert.equal(Number(body.height_cm),179);
+assert.equal(Number(body.muscle_pct),76.41);
+await db.query("insert into public.body_measurements(user_id,measured_on,muscle_pct) values($1,'2025-11-04',70)",[A]);
 await db.query("insert into public.body_measurements(user_id,measured_on,body_fat_pct) values($1,'2025-11-05',0)",[A]);
 for(const sql of [
   "insert into public.body_measurements(user_id,measured_on) values($1,'2025-11-06')",
   "insert into public.body_measurements(user_id,measured_on,body_fat_pct) values($1,'2025-11-06',101)",
-  "insert into public.body_measurements(user_id,measured_on,body_type) values($1,'2025-11-06','Unknown')",
+  "insert into public.body_measurements(user_id,measured_on,muscle_pct) values($1,'2025-11-06',101)",
+  "insert into public.body_measurements(user_id,measured_on,height_cm) values($1,'2025-11-06',0)",
 ]){
   await assert.rejects(db.query(sql,[A]));
 }
@@ -46,8 +48,8 @@ let denied=false;try{await insert(B,'2025-11-03',zero)}catch{denied=true}assert.
 await db.exec(`select set_config('request.jwt.claim.sub','${B}',false);`);
 assert.equal((await db.query('select * from public.assessments')).rows.length,1);
 assert.equal((await db.query('select * from public.body_measurements')).rows.length,1);
-assert.equal((await db.query('select body_type from public.body_measurements')).rows[0].body_type,null);
-assert.equal((await db.query("update public.body_measurements set body_type='Standard' where user_id=$1 returning id",[A])).rows.length,0);
+assert.equal((await db.query('select muscle_pct from public.body_measurements')).rows[0].muscle_pct,null);
+assert.equal((await db.query("update public.body_measurements set muscle_pct=50 where user_id=$1 returning id",[A])).rows.length,0);
 await db.query('update public.profiles set share_leaderboard=true where id=$1',[B]);
 assert.equal((await db.query('select * from public.leaderboard')).rows.length,2);
 await db.exec("select set_config('request.jwt.claim.sub','',false)");
