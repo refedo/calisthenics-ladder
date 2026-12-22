@@ -230,3 +230,37 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
  .roadmap-gallery .athlete-image{aspect-ratio:1.5}
  .athlete-image figcaption{font-size:9px;padding:3px 6px;right:6px;bottom:6px}
 }
+
+/* Section-specific calisthenics wallpapers: shared visual identity, distinct training moods.
+   Fixed decorative photography sits underneath the UI; no separate content or motion. */
+.app,.onboarding,.auth{position:relative;isolation:isolate;--sport-wallpaper:url('/images/front-lever.webp');--sport-position:70% center}
+.app[data-section="train"],.onboarding{--sport-wallpaper:url('/images/pull-up-wallpaper.webp');--sport-position:72% center}
+.app[data-section="progress"]{--sport-wallpaper:url('/images/handstand-wallpaper.webp');--sport-position:63% center}
+.app[data-section="ranks"],.auth{--sport-wallpaper:url('/images/community-wallpaper.webp');--sport-position:55% center}
+.app::before,.onboarding::before,.auth::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-color:#111512;
+ background-image:linear-gradient(90deg,rgba(10,15,11,.80) 0%,rgba(10,15,11,.40) 62%,rgba(10,15,11,.34) 100%),linear-gradient(180deg,rgba(11,15,12,.20) 0%,rgba(11,15,12,.38) 42%,rgba(11,15,12,.88) 100%),var(--sport-wallpaper);
+ background-repeat:no-repeat;background-size:cover;background-position:var(--sport-position)
+}
+.app aside{background:rgba(18,25,19,.94)}
+.app .content>header{min-height:88px;margin-bottom:20px;padding:6px 0;text-shadow:0 2px 14px #070b07}
+.app .panel{background-color:rgba(25,33,26,.91);border-color:#3d4a3c;box-shadow:0 8px 22px #080d0833}
+.app .hero,.app .dashboard-welcome,.app .training-cta{border-color:#405735}
+.app .tabs{background-color:rgba(18,24,19,.96)}
+.onboarding .panel{background-color:rgba(25,33,26,.96)}
+.auth::before,.onboarding::before{background-image:linear-gradient(90deg,#0b100ceb 0%,#0b100c99 55%,#0b100c98 100%),linear-gradient(180deg,#0b100c55,#0b100ce6),var(--sport-wallpaper)}
+.athlete-auth{background:linear-gradient(145deg,rgba(28,41,26,.93),rgba(12,18,13,.90))}
+.auth .auth-form{background:rgba(17,23,18,.85);border:1px solid #394638;border-radius:15px}
+@media(max-width:620px){
+ .app::before{background-image:linear-gradient(180deg,#0b100c66 0%,#0b100c88 37%,#0b100ce8 88%),linear-gradient(90deg,#0b100c8c,transparent 100%),var(--sport-wallpaper)}
+ .app .content>header{min-height:76px;margin-bottom:15px;align-items:center}
+ .app aside{background:rgba(18,25,19,.97)}
+ .app .panel{background-color:rgba(25,33,26,.93)}
+ .auth .auth-form{border-radius:0;border:0;background:rgba(17,23,18,.92)}
+}
+@media(prefers-reduced-transparency:reduce){
+ .app::before,.onboarding::before,.auth::before{background-image:none}
+ .app .panel,.onboarding .panel{background-color:var(--panel)}
+ .app aside,.auth .auth-form{background-color:#161c17}
+}
