@@ -27,5 +27,11 @@ assert.equal((await db.query('select * from public.training_sessions')).rows.len
 assert.equal((await db.query('delete from public.training_sessions where user_id=$1 returning *',[A])).rows.length,0);
 await db.exec('reset role; set role anon;');
 await assert.rejects(db.query('select * from public.training_sessions'));
+await db.exec('reset role;');
+await db.exec(fs.readFileSync('supabase/upgrade_aerobic_category.sql','utf8'));
+await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${A}',false);`);
+const aerobic=[{id:'r',name:'Running',details:'',done:true,category:'Aerobic',focus:'Endurance',actual_distance_m:5000,actual_minutes:30,actual_calories:320}];
+await save(A,'2025-01-03',aerobic);
+assert.deepEqual((await db.query("select items from public.training_sessions where trained_on='2025-01-03'")).rows[0].items,aerobic);
 console.log('Training sessions: date limits, validation, account isolation, upsert and anonymous denial passed.');
 await db.close();
