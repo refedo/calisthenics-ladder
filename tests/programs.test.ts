@@ -24,3 +24,16 @@ test('Copying planned targets never creates completed or actual performance data
  assert.deepEqual(addProgramItems(merged,t,id),merged);
  assert.equal(exerciseLibrary([t,t]).length,t.exercises.length);
 });
+
+import {archivedProgramsForDate} from '../src/programs.ts';
+test('Calendar resolves only published templates on the exact source date, supporting multiple sessions without logging them',()=>{
+ const row=DEMO_PROGRAMS[0],source_on='2026-12-14';
+ const first={...row,id:'example-a',source_on,exercises:[{...row.exercises[0],target:'3 × 10 reps'}]};
+ const extra={...row,id:'example-b',source_on};
+ const matches=archivedProgramsForDate([extra,{...row,id:'draft',source_on,published:false},row,first],source_on);
+ assert.deepEqual(matches.map(t=>t.id),['example-a','example-b']);
+ assert.deepEqual(archivedProgramsForDate(matches,'2026-12-15'),[]);
+ assert.equal(programItems(first)[0].planned_reps,30);
+ assert.equal(programItems(first)[0].actual_reps,null);
+ assert.equal(programItems(first)[0].done,false);
+});

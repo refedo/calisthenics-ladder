@@ -54,3 +54,29 @@ test('Ability is independent of workout counts and keeps missing data unassessed
  assert.equal(ability[3].value,50);
  assert.equal(ability[2].date,'2026-12-01');
 });
+
+import {plannedRepCount,setTrainingDone,repetitionSummary,itemPlannedReps} from '../src/training.ts';
+test('Exact repetition targets are recognized without treating holds, distances or variable targets as reps',()=>{
+ for(const [target,block,expected] of [
+  ['50 reps','','50'],['25 reps total · +20 kg','','25'],['10 kg · 3 × 10 reps','','30'],
+  ['10 reps per round','Finisher · 3 rounds','30'],['10 reps per set','Superset A · 3 sets','30'],
+  ['10-8-6-4-2 reps (descending ladder)','','30'],['30 reps + final hold; board work/rest 8/2','','30']
+ ])assert.equal(plannedRepCount(target,block),Number(expected),target);
+ for(const [t,b] of [['1 km',''],['30 seconds',''],['5 rounds × 2–3 reps',''],['10 reps per round','AMRAP 12 min'],['Not specified',''],['15 × 5',''],['3 × 10 reps then 2 extra reps',''],['8 reps each weight per leg',''],['10–20 reps',''],['20 reps per side',''],['50 reps × 3','']])assert.equal(plannedRepCount(t,b),null,t);
+});
+test('Repetitions use confirmed actual totals, support adjustments and unchecking, and never infer older logs',()=>{
+ const planned={...pending,name:'Wide pull-ups',category:'Pull' as const,target:'50 reps'};
+ const checked=setTrainingDone(planned,true);
+ assert.equal(checked.actual_reps,50);
+ assert.equal(itemPlannedReps(planned),50);
+ const adjusted=setTrainingDone({...planned,actual_reps:22},true);
+ const alternative=setTrainingDone({...planned,name:'Pull-up / Australian pull-up',target:'20 reps'},true);
+ const rows=[{trained_on:'2026-12-01',items:[checked,adjusted,alternative,setTrainingDone(checked,false),{...done,target:'100 reps'},setTrainingDone({...planned,target:'5 reps per round',block:'AMRAP'},true)]}];
+ const summary=repetitionSummary(rows);
+ assert.equal(summary.total,92);
+ assert.equal(summary.families.find(f=>f.name==='Pull-up variants')?.reps,72);
+ assert.equal(summary.categories.find(c=>c.name==='Pull')?.reps,92);
+ assert.equal(summary.unrecorded,2);
+ assert.equal(resetItems([checked])[0].actual_reps,null);
+ assert.equal(repetitionSummary([{trained_on:'2026-12-01',items:[{...checked,actual_reps:-5},{...checked,actual_reps:2.5}]}]).total,0);
+});

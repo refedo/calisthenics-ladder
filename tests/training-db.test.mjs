@@ -14,6 +14,9 @@ const save=(user,date,list)=>db.query('insert into public.training_sessions(user
 await save(A,'2025-01-01',items);
 await save(A,'2025-01-01',[{...items[0],done:false}]);
 assert.equal((await db.query('select * from public.training_sessions')).rows[0].items[0].done,false);
+const repItems=[{...items[0],planned_reps:30,actual_reps:24,target:'3 × 10 reps'}];
+await save(A,'2025-01-01',repItems);
+assert.deepEqual((await db.query('select items from public.training_sessions')).rows[0].items,repItems);
 for(const bad of [[],{},[{}],[{...items[0],done:'true'}],[{...items[0],name:''}],[items[0],items[0]],[{...items[0],category:'Invalid'}],[{...items[0],sets:2.5}],[{...items[0],sets:0}]])await assert.rejects(save(A,'2025-01-02',bad));
 await assert.rejects(save(A,'2099-01-01',items));
 await assert.rejects(save(B,'2025-01-01',items));

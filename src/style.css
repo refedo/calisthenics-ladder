@@ -124,3 +124,20 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .inline-library select{width:auto}
 @media(max-width:920px){.program-cards{grid-template-columns:1fr}}
 @media(max-width:620px){nav{grid-template-columns:repeat(7,minmax(49px,1fr));overflow-x:auto}.program-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.program-filters label:last-child{grid-column:span 2}.program-tabs{width:100%}.program-tabs button{flex:1}.program-card-actions .compact{padding:8px 10px;font-size:12px}.training-summary{flex-wrap:wrap}}
+
+/* Dated template linkage and confirmed repetition volume. */
+.calendar-day.linked.unlogged{border-color:var(--accent,#c5f45c)}
+.calendar-day.linked.unlogged span{color:var(--accent,#c5f45c);font-size:.85rem}
+.calendar-legend .legend-linked{background:transparent;border:2px solid var(--accent,#c5f45c)}
+.training-session{scroll-margin-top:1rem}
+.archive-session{padding:1rem;border:1px solid #43533b;border-radius:12px;background:rgba(173,215,107,.055);margin:1rem 0;display:grid;gap:.5rem}
+.archive-session h3,.archive-session p{margin:0}
+.archive-add{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.actual-reps{color:var(--accent,#c5f45c)!important;font-weight:600}
+.rep-total{margin:1rem 0;color:var(--accent,#c5f45c)}
+.rep-total strong{font-size:clamp(2rem,5vw,3rem);line-height:1;font-variant-numeric:tabular-nums}
+.rep-total span{font-size:.95rem}
+.rep-categories{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin:1rem 0}
+.rep-categories span{font-size:.88rem}
+.rep-categories strong{margin-left:.25rem}
+.rep-tracker .section-head select{width:auto;max-width:55%;font-size:.85rem}
