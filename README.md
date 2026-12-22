@@ -28,7 +28,7 @@ Without Supabase variables the app runs in clearly labeled local-only demo mode.
 
 1. Create a fresh Supabase project.
 2. Open the SQL Editor and run [supabase/schema.sql](supabase/schema.sql) once. It creates three tables, RLS policies and a narrow opt-in leaderboard view. Use a new project, not a production database.
-3. Under Authentication, enable email/password sign-up. Keep email confirmation enabled. Configure the website URL and allowed redirects to your local development URL and production domain.
+3. Under Authentication, enable email/password sign-up. Keep email confirmation enabled. Configure the website URL and allowed redirects to your local development URL and production domain. Set up custom SMTP before inviting gym members: Supabase’s built-in mail service is restricted to project-team addresses. See https://supabase.com/docs/guides/auth/auth-smtp.
 4. Set the environment variables in `.env.local` (copy `.env.example`):
    - `VITE_SUPABASE_URL` — Project URL
    - `VITE_SUPABASE_PUBLISHABLE_KEY` — publishable/anon key only

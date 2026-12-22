@@ -27,6 +27,8 @@ assert.equal((await db.query('select * from public.assessments')).rows.length,1)
 assert.equal((await db.query('select * from public.body_measurements')).rows.length,1);
 await db.query('update public.profiles set share_leaderboard=true where id=$1',[B]);
 assert.equal((await db.query('select * from public.leaderboard')).rows.length,2);
+await db.exec("select set_config('request.jwt.claim.sub','',false)");
+assert.equal((await db.query('select * from public.leaderboard')).rows.length,0);
 await db.exec("reset role; set role anon; select set_config('request.jwt.claim.sub','',false)");
 denied=false;try{await db.query('select * from public.leaderboard')}catch{denied=true}assert.equal(denied,true);
 console.log('SQL migration, score parity, two-account RLS, leaderboard opt-in and anonymous access denial passed.');

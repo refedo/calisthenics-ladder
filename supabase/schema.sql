@@ -73,11 +73,18 @@ language sql immutable strict set search_path='' as $$
  from raw,feats;
 $$;
 revoke execute on function public.ci_v1(public.assessments) from public,anon,authenticated;
-grant execute on function public.ci_v1(public.assessments) to authenticated;
 
--- Deliberately narrow owner-executed view: no raw exercise data, account identifiers,
--- emails or body measurements. Only opt-in profiles; only authenticated readers.
-create view public.leaderboard with (security_barrier=true,security_invoker=false) as
+
+-- The private privileged function returns only explicitly opted-in scores.
+-- It never exposes IDs, email, raw exercises or body measurements. The public view
+-- runs with caller permissions; cross-athlete aggregation is restricted to this
+-- fixed, authenticated-only function outside the exposed API schema.
+create schema ladder_private;
+revoke all on schema ladder_private from public,anon,authenticated;
+grant usage on schema ladder_private to authenticated;
+create function ladder_private.leaderboard_rows()
+returns table(display_name text,tested_on date,score integer,level text,improvement integer)
+language sql stable security definer set search_path='' as $$
 with snapshots as (
  select distinct on (a.user_id,date_trunc('month',a.tested_on::timestamp))
    a.user_id,a.tested_on,public.ci_v1(a) score
@@ -96,6 +103,11 @@ join public.profiles p on p.id=l.user_id
 left join snapshots prev on prev.user_id=l.user_id
  and date_trunc('month',prev.tested_on::timestamp) = date_trunc('month',l.tested_on::timestamp)-interval '1 month'
 where p.share_leaderboard and (select auth.uid()) is not null;
+$$;
+revoke execute on function ladder_private.leaderboard_rows() from public,anon,authenticated;
+grant execute on function ladder_private.leaderboard_rows() to authenticated;
+create view public.leaderboard with (security_barrier=true,security_invoker=true) as
+select * from ladder_private.leaderboard_rows();
 revoke all on public.leaderboard from public,anon,authenticated;
 grant select on public.leaderboard to authenticated;
 commit;
