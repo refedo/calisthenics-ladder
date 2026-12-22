@@ -1,9 +1,9 @@
 import {useEffect,useState,useMemo,useRef} from 'react';
 import {supabase} from './supabase';
-import {calendarDays,monthShift,trainingToday,trainingStatus,doneCount,reusableSession,resetItems,scheduled,CATEGORIES,FOCUSES,trainingCoverage,itemPlannedReps,repNumber,setTrainingDone,repetitionSummary,distanceNumber,plannedDistance,plannedRepCount,classifyMovement} from './training';
+import {calendarDays,monthShift,trainingToday,trainingStatus,doneCount,reusableSession,resetItems,scheduled,CATEGORIES,FOCUSES,itemPlannedReps,repNumber,setTrainingDone,repetitionSummary,distanceNumber,plannedDistance,plannedRepCount,classifyMovement} from './training';
 import type {TrainingItem,TrainingCategory} from './training';
 
-import {categoryAbility,score} from './scoring';
+import {score} from './scoring';
 import type {Assessment} from './scoring';
 import {addProgramItems,archivedProgramsForDate,programItems,exerciseLibrary,DEMO_PROGRAMS} from './programs';
 import type {ProgramSelection,ProgramTemplate,ProgramExercise} from './programs';
@@ -58,8 +58,6 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
  function clearEditor(){setName('');setDetails('');setSets('');setActualReps('');setActualDistance('');setTarget('');setBlock('');setEditing(null);setQuick(null);setPickerKey(n=>n+1);}
  function choose(next:string,scroll=false){setDate(next);setMonth(next.slice(0,7));setArchiveChoice('');if(selection&&next!==date)onClearSelection();clearEditor();setError('');if(scroll&&window.matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>sessionRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}
  function edit(item:TrainingItem){setEditing(item.id);setName(item.name);setDetails(item.details);setCategory(item.category??'Push');setFocus(item.focus??'General');setSets(item.sets==null?'':String(item.sets));setActualReps(repNumber(item.actual_reps)==null?'':String(item.actual_reps));setTarget(item.target??'');setBlock(item.block??'');setActualDistance(distanceNumber(item.actual_distance_m)==null?'':String(item.actual_distance_m));setQuick(null);if(window.matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>editorRef.current?.scrollIntoView({behavior:'smooth',block:'center'}));}
- const coverage=trainingCoverage(rows,today);
- const ability=categoryAbility(assessments);
  function pick(e:ProgramExercise){setName(e.name);setCategory(e.category);setFocus(e.focus);setTarget(e.target);setBlock(e.block);setActualReps('');setActualDistance('');}
  async function persist(next:TrainingItem[]){
   if(!canEdit)return false;setError('');
@@ -142,23 +140,6 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
   </div>
   {!loading&&!loadError&&<>
    <section className="panel training-cta"><div><h3>Training progress</h3><p>All cumulative exercise and muscle-group totals are in Progress.</p></div><button className="primary compact" onClick={onProgress}>View progress →</button></section>
-   <section className="panel">
-    <div className="section-head"><h3>Training balance</h3><span className="tag">Last 28 days</span></div>
-    <p>{coverage.trainingDays} logged training days. Counts are based only on checked exercises; each has one primary category and focus.</p>
-    <div className="category-grid">{coverage.counts.filter(c=>c.category!=='Other').map(c=><div className="category-card" key={c.category}>
-     <h3>{c.category}</h3><div className="category-count">{c.days}<small> training {c.days===1?'day':'days'}</small></div>
-     <div className="bar"><i style={{width:(coverage.trainingDays?100*c.days/coverage.trainingDays:0)+'%'}}/></div>
-     <p>{c.exercises} completed exercises{c.knownSets>0?' · '+c.sets+' recorded sets':''}</p>
-     {c.focus.length>0&&<div className="focus-list">{c.focus.map(([f,n])=><span key={f}>{f} <b>{n}</b></span>)}</div>}
-    </div>)}</div>
-    {coverage.neglected.length>0?<div className="notice"><strong>Review your coverage: {coverage.neglected.join(', ')}.</strong> These categories have substantially fewer logged training days. Consider including them in your routine if your goals and recovery allow.</div>:<p className="small muted">{coverage.trainingDays<3?'Log at least three training days to identify potential coverage gaps.':'No substantial gap flagged by the current rule; this does not mean workload or recovery is optimal.'}</p>}
-    <small className="muted">Frequency is not muscle load or strength. Aerobic and other/warm-up/skill work are excluded from the four-category comparison. {coverage.unclassified>0?coverage.unclassified+' completed entries are uncategorized.':''}</small>
-   </section>
-   <section className="panel">
-    <div className="section-head"><h3>Category performance</h3><button className="link" onClick={onAssess}>Log assessment →</button></div>
-    <div className="category-grid">{ability.map(a=><div className="category-card" key={a.category}><h3>{a.category}</h3><div className="category-count">{a.value??'—'}{a.value!=null&&<small> / 100</small>}</div>{a.value!=null?<div className="bar"><i style={{width:a.value+'%'}}/></div>:<small className="muted">Not assessed</small>}<p>{a.detail}</p>{a.date&&<small className="muted">{dateLabel(a.date)}</small>}</div>)}</div>
-    <p className="small muted">Push and pull use the current CI components. Legs and core are independent, provisional endurance benchmarks (50 controlled squat reps and 120 seconds plank = 100). These are not validated strength ratings or mandatory targets and do not affect CI or rankings.</p>
-   </section>
   </>}
  </>;
 }
