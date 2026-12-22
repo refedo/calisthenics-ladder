@@ -1,12 +1,12 @@
 import {useEffect,useState,useMemo,useRef} from 'react';
 import {supabase} from './supabase';
-import {calendarDays,monthShift,trainingToday,trainingStatus,doneCount,reusableSession,resetItems,scheduled,CATEGORIES,FOCUSES,itemPlannedReps,repNumber,setTrainingDone,repetitionSummary,distanceNumber,plannedDistance,plannedRepCount,classifyMovement} from './training';
+import {calendarDays,monthShift,trainingToday,trainingStatus,doneCount,reusableSession,resetItems,scheduled,CATEGORIES,FOCUSES,itemPlannedReps,repNumber,setTrainingDone,repetitionSummary,distanceNumber,plannedDistance,plannedRepCount,classifyMovement,normalizedExercise} from './training';
 import type {TrainingItem,TrainingCategory} from './training';
 
 import {score} from './scoring';
 import {estimateCalories} from './calories';
 import type {Assessment} from './scoring';
-import {addProgramItems,archivedProgramsForDate,programItems,exerciseLibrary,DEMO_PROGRAMS} from './programs';
+import {addProgramItems,archivedProgramsForDate,programItems,exerciseLibrary,exercisesFor,DEMO_PROGRAMS} from './programs';
 import type {ProgramSelection,ProgramTemplate,ProgramExercise} from './programs';
 
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('en',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
@@ -61,6 +61,11 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
  function choose(next:string,scroll=false){setDate(next);setMonth(next.slice(0,7));setArchiveChoice('');if(selection&&next!==date)onClearSelection();clearEditor();setError('');if(scroll&&window.matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>sessionRef.current?.scrollIntoView({behavior:'smooth',block:'start'}));}
  function edit(item:TrainingItem){setEditing(item.id);setName(item.name);setDetails(item.details);setCategory(item.category??'Push');setFocus(item.focus??'General');setSets(item.sets==null?'':String(item.sets));setActualReps(repNumber(item.actual_reps)==null?'':String(item.actual_reps));setTarget(item.target??'');setBlock(item.block??'');setActualDistance(distanceNumber(item.actual_distance_m)==null?'':String(item.actual_distance_m));setQuick(null);if(window.matchMedia('(max-width: 760px)').matches)requestAnimationFrame(()=>editorRef.current?.scrollIntoView({behavior:'smooth',block:'center'}));}
  function pick(e:ProgramExercise){setName(e.name);setCategory(e.category);setFocus(e.focus);setTarget(e.target);setBlock(e.block);setActualReps('');setActualDistance('');}
+ // A movement picked from the list no longer applies once the list changes; a typed name is kept.
+ function changeFilter(nextCategory:TrainingCategory,nextFocus:string){
+  if(!editing&&library.some(e=>normalizedExercise(e.name)===normalizedExercise(name))){setName('');setTarget('');setBlock('');setPickerKey(n=>n+1);}
+  setCategory(nextCategory);setFocus(nextFocus);
+ }
  async function persist(next:TrainingItem[]){
   if(!canEdit)return false;setError('');
   try{await log.save(date,next);return true;}catch(e){setError('Could not save: '+message(e));return false;}
@@ -126,8 +131,9 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>setTrainingDone(i,true)))}>Mark all done as performed</button>}
      <form ref={editorRef} className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem=classifyMovement({...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.name===name.trim()?existing.done:false,category,focus,sets:sets===''?null:Number(sets),target:target.trim(),block:block.trim(),planned_reps:category==='Aerobic'?null:plannedRepCount(target,block),actual_reps:category==='Aerobic'?null:actualReps===''?null:repNumber(Number(actualReps)),actual_distance_m:category==='Aerobic'&&actualDistance!==''?distanceNumber(Number(actualDistance)):null});if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
-      <h3>{editing?'Edit exercise':'Add exercise'}</h3><MovementPicker key={(editing??"add")+pickerKey} name={name} library={library} disabled={!canEdit||(!editing&&items.length>=50)} onSelect={pick} onCustom={v=>{setName(v);if(!v){setCategory('Push');setFocus('General');setTarget('');setBlock('');}}}/>
-      <div className="training-form-pair"><label>Category<select value={category} disabled={!canEdit} onChange={e=>{setCategory(e.target.value as TrainingCategory);setFocus(FOCUSES[e.target.value as TrainingCategory][0]);}}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={focus} disabled={!canEdit} onChange={e=>setFocus(e.target.value)}>{FOCUSES[category].map(f=><option key={f}>{f}</option>)}</select></label></div>
+      <h3>{editing?'Edit exercise':'Add exercise'}</h3>
+      <div className="training-form-pair"><label>Category<select value={category} disabled={!canEdit} onChange={e=>{changeFilter(e.target.value as TrainingCategory,FOCUSES[e.target.value as TrainingCategory][0]);}}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={focus} disabled={!canEdit} onChange={e=>changeFilter(category,e.target.value)}>{FOCUSES[category].map(f=><option key={f}>{f}</option>)}</select></label></div>
+      <MovementPicker key={(editing??"add")+pickerKey} name={name} library={exercisesFor(library,category,focus)} disabled={!canEdit||(!editing&&items.length>=50)} onSelect={pick} onCustom={v=>{setName(v);if(!v){setTarget('');setBlock('');}}}/>
      <label>Actual sets (optional)<input type="number" min="1" max="100" step="1" value={sets} placeholder="e.g. 3" disabled={!canEdit} onChange={e=>setSets(e.target.value)}/></label>
      <label>Planned target<input maxLength={300} value={target} disabled={!canEdit} onChange={e=>setTarget(e.target.value)} placeholder="Sets, reps, hold, distance"/></label><label>Block / circuit<input maxLength={100} value={block} disabled={!canEdit} onChange={e=>setBlock(e.target.value)}/></label>
      {category==='Aerobic'?<><label>Actual distance (m)<input type="number" min="0" max="1000000" step="1" value={actualDistance} disabled={!canEdit} onChange={e=>setActualDistance(e.target.value)}/></label></>:<label>Actual total reps (optional)<input type="number" min="0" max="100000" step="1" value={actualReps} placeholder="Total reps across all sets" disabled={!canEdit} onChange={e=>setActualReps(e.target.value)}/></label>}

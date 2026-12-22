@@ -1,4 +1,5 @@
 import {LEVELS} from './scoring.ts';
+import {CATALOGUE} from './catalogue.ts';
 import {CATEGORIES,FOCUSES,plannedRepCount,classifyMovement,normalizedExercise} from './training.ts';
 import type {TrainingCategory,TrainingItem} from './training.ts';
 export type ProgramLevel=typeof LEVELS[number];
@@ -48,9 +49,11 @@ export function exerciseLibrary(rows:ProgramTemplate[],level?:ProgramLevel){
    if(!items.has(key))items.set(key,{...e,...(level&&t.level!==level?{target:'',block:''}:{})});
   }
  }
- for(const e of AEROBIC_MOVEMENTS)if(!items.has(normalizedExercise(e.name)))items.set(normalizedExercise(e.name),e);
+ // Programs win over the built-in catalogue, so their targets and focus are kept.
+ for(const e of [...AEROBIC_MOVEMENTS,...CATALOGUE])if(!items.has(normalizedExercise(e.name)))items.set(normalizedExercise(e.name),e);
  return [...items.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
+export const exercisesFor=(library:ProgramExercise[],category:TrainingCategory,focus:string)=>library.filter(e=>e.category===category&&(focus==='General'||e.focus===focus));
 // Generic sample only; real archive data is imported privately by a program manager.
 export const DEMO_PROGRAMS:ProgramTemplate[]=[
  {id:'demo-foundation-a',theme:'demo-a',title:'Foundation A · Pull & control',collection:'Foundation',level:'Beginner',source_on:null,weekday:6,notes:'Sample, not a personal prescription. Use a stable setup and easy, controlled movements; adjust to your ability.',published:true,exercises:[

@@ -1,3 +1,4 @@
+import {normalizedExercise} from '../src/training.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DEMO_PROGRAMS,programItems,addProgramItems,parseProgramImport,validateProgram,exerciseLibrary} from '../src/programs.ts';
@@ -22,7 +23,9 @@ test('Copying planned targets never creates completed or actual performance data
  const merged=addProgramItems([completed],t,id);
  assert.equal(merged.length,t.exercises.length);assert.deepEqual(merged[0],completed);
  assert.deepEqual(addProgramItems(merged,t,id),merged);
- assert.equal(exerciseLibrary([t,t]).length,t.exercises.length+3);
+ const names=exerciseLibrary([t,t]).map(e=>normalizedExercise(e.name));
+ assert.equal(new Set(names).size,names.length);
+ assert.ok(t.exercises.every(e=>names.includes(normalizedExercise(e.name))));
 });
 
 import {archivedProgramsForDate} from '../src/programs.ts';

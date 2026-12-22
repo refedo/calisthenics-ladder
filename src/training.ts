@@ -1,7 +1,7 @@
 export const CATEGORIES=['Push','Pull','Legs','Core','Aerobic','Other'] as const;
 export type TrainingCategory=typeof CATEGORIES[number];
 export const FOCUSES:Record<TrainingCategory,readonly string[]>={
- Push:['General','Chest','Upper chest','Shoulders','Triceps'],
+ Push:['General','Chest','Upper chest','Lower chest','Shoulders','Triceps'],
  Pull:['General','Lats','Upper back','Rear shoulders','Biceps','Forearms'],
  Legs:['General','Quads','Hamstrings','Glutes','Calves'],
  Core:['General','Abdominals','Obliques','Lower back'],
