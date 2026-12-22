@@ -8,6 +8,13 @@ export const SKILLS = [
   ['front_lever','Front lever',20,'sec'], ['back_lever','Back lever',20,'sec'],
   ['l_sit','L-sit',30,'sec'], ['human_flag','Human flag',15,'sec'], ['planche','Planche',10,'sec'],
 ] as const;
+// Advanced skills add optional credit without diluting the original seven tests.
+export const ADVANCED_SKILLS=[
+ ['handstand_push_up','Handstand push-up',5,'reps'],
+ ['one_arm_pull_up','One-arm pull-up',3,'reps'],
+ ['one_arm_handstand','One-arm handstand',10,'sec'],
+] as const;
+export const ALL_SKILLS=[...SKILLS,...ADVANCED_SKILLS] as const;
 export const SCALE = [
   ['weight_kg','Weight','kg'],['height_cm','Height','cm'],['bmi','BMI',''],['body_fat_pct','Body fat','%'],
   ['muscle_mass_kg','Muscle mass','kg'],['muscle_pct','Muscle percentage','%'],['body_water_pct','Body water','%'],
@@ -37,9 +44,11 @@ export function bodyBounds(key:BodyKey){
   return {min:key==='weight_kg'||key==='bmi'?0.01:0,max:998.99,step:0.01};
 }
 export type StrengthKey=typeof STRENGTH[number][0];
-export type SkillKey=typeof SKILLS[number][0];
+export type CoreSkillKey=typeof SKILLS[number][0];
+export type AdvancedSkillKey=typeof ADVANCED_SKILLS[number][0];
+export type SkillKey=CoreSkillKey|AdvancedSkillKey;
 export type BodyKey=typeof BODY[number][0];
-export type Values=Record<StrengthKey|SkillKey,number>;
+export type Values=Record<StrengthKey|CoreSkillKey,number>&Partial<Record<AdvancedSkillKey,number|null>>;
 export type Assessment=Values&{id?:string;tested_on:string;squat_reps?:number|null;plank_sec?:number|null};
 // Separate optional movement benchmarks; not part of CI v1.
 export const EXTRA_BENCHMARKS=[['squat_reps','Controlled bodyweight squats','reps',50],['plank_sec','Front plank','sec',120]] as const;
@@ -110,7 +119,7 @@ export function qualification(v:Values){
 export function score(v:Values){
   const push=100*(ratio(v.push_ups,50)+ratio(v.dips,25)+ratio(v.diamond_push_ups,30)+ratio(v.pike_push_ups,25))/4;
   const pull=100*(ratio(v.pull_ups,20)+ratio(v.chin_ups,20))/2;
-  const skills=100*SKILLS.reduce((total,[key,,max])=>total+ratio(v[key],max),0)/SKILLS.length;
+  const skills=Math.min(100,100*SKILLS.reduce((total,[key,,max])=>total+ratio(v[key],max),0)/SKILLS.length+10*ADVANCED_SKILLS.reduce((total,[key,,max])=>total+ratio(v[key]??0,max),0));
   const raw=Math.round((push*.3+pull*.3+skills*.4)+1e-9);
   const gate=qualification(v);
   const ci=Math.min(raw,MAX[gate]);
@@ -118,16 +127,41 @@ export function score(v:Values){
   return {ci,level,raw,gate:LEVELS[gate],push:Math.round(push),pull:Math.round(pull),skills:Math.round(skills)};
 }
 export const blankValues=()=>Object.fromEntries([...STRENGTH,...SKILLS].map(([k])=>[k,0])) as Values;
-export const ROADMAP: {key:SkillKey;prerequisites:string;ready:(v:Values)=>boolean;stages:string[];milestone:number}[]=[
-  {key:'l_sit',prerequisites:'5 controlled dips',ready:v=>v.dips>=5,stages:['Seated compression','Supported tuck sit','One-leg L-sit','Full L-sit'],milestone:15},
-  {key:'handstand',prerequisites:'10 push-ups and 5 pike push-ups',ready:v=>v.push_ups>=10&&v.pike_push_ups>=5,stages:['Wall-facing hold','Wall balance drills','Freestanding attempts','Controlled freestanding hold'],milestone:15},
-  {key:'muscle_up',prerequisites:'8 pull-ups and 10 dips',ready:v=>v.pull_ups>=8&&v.dips>=10,stages:['High pull-up','Straight-bar support and dip','Assisted transition','Strict muscle-up'],milestone:1},
-  {key:'back_lever',prerequisites:'8 pull-ups and 15-second L-sit',ready:v=>v.pull_ups>=8&&v.l_sit>=15,stages:['Tuck','Advanced tuck','One-leg / straddle','Full back lever'],milestone:5},
-  {key:'front_lever',prerequisites:'10 pull-ups and 15-second L-sit',ready:v=>v.pull_ups>=10&&v.l_sit>=15,stages:['Tuck','Advanced tuck','One-leg / straddle','Full front lever'],milestone:5},
-  {key:'human_flag',prerequisites:'12 pull-ups and 15 dips',ready:v=>v.pull_ups>=12&&v.dips>=15,stages:['Supported vertical flag','Tuck flag','Straddle flag','Full human flag'],milestone:5},
-  {key:'planche',prerequisites:'15 dips, 15 pike push-ups and 15-second L-sit',ready:v=>v.dips>=15&&v.pike_push_ups>=15&&v.l_sit>=15,stages:['Planche lean','Tuck planche','Advanced tuck / straddle','Full planche'],milestone:3},
+// Suggested coaching benchmarks for the first skill milestone, not validated
+// prerequisites or a guarantee of readiness. Keep the CI scoring gates separate.
+export type RoadmapGoal={key:StrengthKey|SkillKey;target:number};
+type RoadmapDefinition={key:SkillKey;advanced?:boolean;goals:RoadmapGoal[];stages:string[];milestone:number};
+const definitions:RoadmapDefinition[]=[
+  {key:'l_sit',goals:[{key:'dips',target:5},{key:'push_ups',target:10}],stages:['Seated compression','Supported tuck sit','One-leg L-sit','Full L-sit'],milestone:15},
+  {key:'handstand',goals:[{key:'push_ups',target:15},{key:'pike_push_ups',target:8}],stages:['Wall-facing hold','Wall balance drills','Freestanding attempts','Controlled freestanding hold'],milestone:15},
+  {key:'muscle_up',goals:[{key:'pull_ups',target:10},{key:'dips',target:12},{key:'chin_ups',target:8}],stages:['High pull-up','Straight-bar support and dip','Assisted transition','Strict muscle-up'],milestone:1},
+  {key:'back_lever',goals:[{key:'pull_ups',target:8},{key:'l_sit',target:15}],stages:['Tuck','Advanced tuck','One-leg / straddle','Full back lever'],milestone:5},
+  {key:'front_lever',goals:[{key:'pull_ups',target:12},{key:'chin_ups',target:10},{key:'l_sit',target:15}],stages:['Tuck','Advanced tuck','One-leg / straddle','Full front lever'],milestone:5},
+  {key:'human_flag',goals:[{key:'pull_ups',target:12},{key:'dips',target:15},{key:'pike_push_ups',target:12}],stages:['Supported vertical flag','Tuck flag','Straddle flag','Full human flag'],milestone:5},
+  {key:'planche',goals:[{key:'dips',target:15},{key:'pike_push_ups',target:15},{key:'push_ups',target:25},{key:'l_sit',target:15}],stages:['Planche lean','Tuck planche','Advanced tuck / straddle','Full planche'],milestone:3},
+  {key:'handstand_push_up',advanced:true,goals:[{key:'handstand',target:30},{key:'pike_push_ups',target:15},{key:'dips',target:15}],stages:['Elevated pike push-up','Wall handstand push-up','Controlled negative','Freestanding handstand push-up'],milestone:1},
+  {key:'one_arm_pull_up',advanced:true,goals:[{key:'pull_ups',target:15},{key:'chin_ups',target:15}],stages:['Archer pull-up','Offset assisted pull','Assisted one-arm pull-up','Strict one-arm pull-up'],milestone:1},
+  {key:'one_arm_handstand',advanced:true,goals:[{key:'handstand',target:45},{key:'pike_push_ups',target:15},{key:'l_sit',target:15}],stages:['Controlled weight shifts','Fingertip-assisted balance','Assisted one-arm balance','Freestanding one-arm handstand'],milestone:3},
 ];
-export function nextSkill(v:Values){return ROADMAP.find(s=>s.ready(v)&&v[s.key]<s.milestone)??ROADMAP.find(s=>v[s.key]<s.milestone);}
+export const ROADMAP=definitions.map(d=>({...d,
+  prerequisites:d.goals.map(g=>{const m=[...STRENGTH,...ALL_SKILLS].find(x=>x[0]===g.key)!;return g.target+' '+(m.length===4?m[3]+' ':'')+m[1].toLowerCase()}).join(' · '),
+  ready:(v:Values)=>d.goals.every(g=>(v[g.key]??-1)>=g.target)
+}));
+export function nextSkill(v:Values){
+  const locked=ROADMAP.filter(s=>(v[s.key]??0)<s.milestone);
+  const foundational=locked.filter(s=>!s.advanced);
+  // The foundational lever path takes priority once L-sit, handstand and back
+  // lever are established. Other skills remain selectable independently.
+  if(['l_sit','handstand','back_lever'].every(k=>!locked.some(s=>s.key===k))){
+    const front=locked.find(s=>s.key==='front_lever');if(front)return front;
+  }
+  return foundational.find(s=>s.ready(v))??foundational[0]??locked.find(s=>s.ready(v))??locked[0];
+}
+export function roadmapAssessment(rows:Assessment[]):Assessment|undefined{
+ const latest=[...rows].sort((a,b)=>b.tested_on.localeCompare(a.tested_on));
+ if(!latest.length)return undefined;
+ return {...latest[0],...Object.fromEntries(ADVANCED_SKILLS.map(([k])=>[k,latest.find(a=>a[k]!=null)?.[k]??null]))};
+}
 export function monthKey(date:string){return date.slice(0,7);}
 export function monthly<T>(rows:T[],date:(row:T)=>string):T[]{
   const latest=new Map<string,T>();
@@ -146,4 +180,5 @@ export function bodyTrend(rows:Measurement[],key:BodyKey){
   return monthly(rows.map(row=>({...row,...deriveBodyNumbers(row)})).filter(row=>row[key]!=null),row=>row.measured_on)
     .map(row=>({date:row.measured_on,value:Number(row[key])}));
 }
+
 

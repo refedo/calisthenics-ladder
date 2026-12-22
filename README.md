@@ -45,9 +45,9 @@ In Progress → Tests & body → Log assessment → Body measurements, users can
 
 Never put database passwords, service-role keys or personal data in this public repository. Client connectivity uses the publishable key with RLS; the database calculates leaderboard points from assessment rows, not a score sent by the client.
 
-## CI v1 — provisional scoring
+## CI 1.1 — provisional scoring
 
-Four push movements contribute 30%, two pull movements 30%, seven skills 40%. Each metric is divided by its provisional maximum anchor and capped at 100%. Category scores are averaged, weighted and rounded. The qualification gate then caps the final CI.
+Four push movements contribute 30%, two pull movements 30%, skills 40%. Seven core skills are averaged as before. Three optional advanced skills each contribute up to 10 extra percentage points to the skills component (handstand push-ups: 5 reps; one-arm pull-ups: 3 reps; one-arm handstand: 10 sec); the component remains capped at 100%. Untested advanced skills add zero without reducing the core score. Each metric is divided by its provisional maximum anchor and capped at 100%. Category scores are averaged, weighted and rounded. The qualification gate then caps the final CI.
 
 | Metric | 100% anchor |
 | --- | ---: |
@@ -74,7 +74,7 @@ Qualification gates use strict full-position skill milestones: handstand 15 s, m
 | Expert | 75–89 | 35 push-ups, 12 pull-ups, 15 dips, three skill milestones |
 | Elite | 90–100 | 45 push-ups, 18 pull-ups, 22 dips, five skill milestones, plus a 10 s front lever or 5 s planche |
 
-The score is the lesser of the weighted raw score and the highest qualified range ceiling. The actual level is the range the final score falls into. Body measurements are excluded from ranking. The client and database implement the same rules; this is a startup scoring model, not validated athletic standards. Keep CI v1 stable for comparability, and version any later revisions.
+The score is the lesser of the weighted raw score and the highest qualified range ceiling. The actual level is the range the final score falls into. Body measurements are excluded from ranking. The client and database implement the same rules; this is a startup scoring model, not validated athletic standards. The SQL function keeps its original name for compatibility; its formula is updated to CI 1.1.
 
 ## Assessment rules
 
@@ -108,3 +108,8 @@ Program managers create original session themes and level variants, or import a 
 Before merging/deploying the onboarding frontend, run `supabase/upgrade_onboarding.sql` in the Supabase SQL Editor after the body composition and training sessions upgrades. The migration adds private onboarding preferences and a completion marker, defaults **new** profiles to leaderboard sharing, and leaves existing privacy choices unchanged. The authenticated, RLS-respecting `complete_onboarding` function saves the baseline assessment, weight (without overwriting other same-day body measurements), and profile in one transaction. It rejects repeat submissions and invalid fields.
 
 New athletes without a recorded assessment see a guided profile, strength, and skills wizard upon their first authenticated visit. Their actual CI and level use the existing scoring formula; legs and core remain optional separate benchmarks. They then see the adjacent CI target and skill milestone, with a level-filtered program library if requested. Existing athletes with assessments keep their current dashboard. New athletes can opt out of the leaderboard during onboarding or later under Ranks.
+
+
+### Skills Roadmap
+
+Under Progress → Skills Roadmap, athletes can review the next suggested skill or choose any of the ten skill tracks (L-sit, handstand, muscle-up, back lever, front lever, human flag, planche, handstand push-up, one-arm pull-up, one-arm handstand). The latest assessment determines the current CI level, measured prerequisite gaps and the first-skill milestone statuses. The recommendation favors the front lever after L-sit, handstand and back lever are established. Progressions include suggested quality benchmarks and a four-week review block, with working sets scaled below reported maxima or replaced by assisted exercises when strength is low. Skill-specific drills and optional weighted targets are coaching suggestions, not automatically verified by training totals. A suggested session can be added to the existing Training check-in after confirmation; completion does not mark a skill unlocked. Retest on the assessment screen to update the roadmap. Apply supabase/upgrade_advanced_skills.sql after the onboarding upgrade before deployment. Advanced skills are optional and use the existing per-athlete row policies. For one-arm skills the test records the best side; practice both sides.

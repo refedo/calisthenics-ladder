@@ -3,7 +3,7 @@ export type Tab={label:string;icon:string;page:Page;sections:[Page,string][]};
 export const TABS:Tab[]=[
  {label:'Home',icon:'⌂',page:'Dashboard',sections:[]},
  {label:'Train',icon:'✓',page:'Training',sections:[['Training','Log'],['Programs','Programs'],['Exercises','Exercises']]},
- {label:'Progress',icon:'↗',page:'Progress',sections:[['Progress','Training'],['Tests','Tests & body'],['Roadmap','Skills']]},
+ {label:'Progress',icon:'↗',page:'Progress',sections:[['Progress','Training'],['Tests','Tests & body'],['Roadmap','Skills Roadmap']]},
  {label:'Ranks',icon:'♜',page:'Leaderboard',sections:[]},
 ];
 export function tabOf(page:Page):Tab{
@@ -12,3 +12,4 @@ export function tabOf(page:Page):Tab{
  return TABS.find(t=>t.page===owner||t.sections.some(([p])=>p===owner))!;
 }
 export const titleOf=(page:Page)=>page==='Assessment'?'Assessment':tabOf(page).label;
+
