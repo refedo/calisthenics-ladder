@@ -40,7 +40,21 @@ export type StrengthKey=typeof STRENGTH[number][0];
 export type SkillKey=typeof SKILLS[number][0];
 export type BodyKey=typeof BODY[number][0];
 export type Values=Record<StrengthKey|SkillKey,number>;
-export type Assessment=Values&{id?:string;tested_on:string};
+export type Assessment=Values&{id?:string;tested_on:string;squat_reps?:number|null;plank_sec?:number|null};
+// Separate optional movement benchmarks; not part of CI v1.
+export const EXTRA_BENCHMARKS=[['squat_reps','Controlled bodyweight squats','reps',50],['plank_sec','Front plank','sec',120]] as const;
+export type BenchmarkKey=typeof EXTRA_BENCHMARKS[number][0];
+export function categoryAbility(rows:Assessment[]){
+ const sorted=[...rows].sort((a,b)=>b.tested_on.localeCompare(a.tested_on));
+ const latest=sorted[0],leg=sorted.find(a=>a.squat_reps!=null),core=sorted.find(a=>a.plank_sec!=null);
+ const s=latest?score(latest):null;
+ return [
+  {category:'Push',value:s?.push??null,date:latest?.tested_on,detail:'Existing push performance score'},
+  {category:'Pull',value:s?.pull??null,date:latest?.tested_on,detail:'Existing pull performance score'},
+  {category:'Legs',value:leg?Math.round(ratio(leg.squat_reps!,50)*100):null,date:leg?.tested_on,detail:leg?leg.squat_reps+' squat reps / 50 anchor':'Controlled squat benchmark'},
+  {category:'Core',value:core?Math.round(ratio(core.plank_sec!,120)*100):null,date:core?.tested_on,detail:core?core.plank_sec+' sec plank / 120 sec anchor':'Front plank benchmark'}
+ ];
+}
 export type Measurement=Partial<Record<BodyKey,number|null>>&{id?:string;measured_on:string};
 type BodyNumbers=Partial<Record<BodyKey,number|null>>;
 function present(v:number|null|undefined):v is number{return typeof v==='number'&&Number.isFinite(v);}
@@ -132,3 +146,4 @@ export function bodyTrend(rows:Measurement[],key:BodyKey){
   return monthly(rows.map(row=>({...row,...deriveBodyNumbers(row)})).filter(row=>row[key]!=null),row=>row.measured_on)
     .map(row=>({date:row.measured_on,value:Number(row[key])}));
 }
+
