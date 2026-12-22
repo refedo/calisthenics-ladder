@@ -6,6 +6,8 @@ import {STRENGTH,SKILLS,BODY,score,LEVELS,MIN,MAX,ROADMAP,nextSkill,monthly,mont
 import type {Assessment,BodyKey,Measurement,Values,BenchmarkKey} from './scoring';
 import {BodyComposition,BodyTypeMatrix,MatrixExplanation} from './BodyComposition';
 import {Training} from './Training';
+import {Programs} from './Programs';
+import type {ProgramSelection} from './programs';
 import './style.css';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const formatDate=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
@@ -13,8 +15,8 @@ const monthLabel=(s:string)=>new Date(s.slice(0,7)+'-01T12:00:00').toLocaleDateS
 const signed=(v:number)=>v>0?'+ '+v:String(v);
 type Profile={display_name:string;share_leaderboard:boolean};
 type BoardRow={display_name:string;score:number;level:string;tested_on:string;improvement:number|null};
-type Page='Dashboard'|'Training'|'Assessment'|'Progress'|'Roadmap'|'Leaderboard';
-const NAV:[Page,string][]=[['Dashboard','⌂'],['Training','✓'],['Assessment','＋'],['Progress','↗'],['Roadmap','⌁'],['Leaderboard','♜']];
+type Page='Dashboard'|'Training'|'Programs'|'Assessment'|'Progress'|'Roadmap'|'Leaderboard';
+const NAV:[Page,string][]=[['Dashboard','⌂'],['Training','✓'],['Programs','▤'],['Assessment','＋'],['Progress','↗'],['Roadmap','⌁'],['Leaderboard','♜']];
 const demoAssessments:Assessment[]=[
   {tested_on:'2026-09-05',push_ups:24,pull_ups:5,chin_ups:4,dips:8,diamond_push_ups:14,pike_push_ups:8,handstand:5,muscle_up:0,front_lever:0,back_lever:0,l_sit:8,human_flag:0,planche:0},
   {tested_on:'2026-10-05',push_ups:31,pull_ups:7,chin_ups:6,dips:11,diamond_push_ups:19,pike_push_ups:12,handstand:12,muscle_up:0,front_lever:0,back_lever:4,l_sit:14,human_flag:0,planche:0},
@@ -39,8 +41,9 @@ function Auth({onDemo}:{onDemo:()=>void}){
  </form>:<div className="notice">Supabase is not configured yet. Account creation requires a connected database. Preview the interface using demo mode.</div>}<button className="secondary" onClick={onDemo}>Explore demo</button><p className="small muted">Demo records stay in this browser only. Your real records are private unless you opt into sharing your score.</p></section></main>;
 }
 function App(){
+ const [selectedProgram,setSelectedProgram]=useState<ProgramSelection|null>(null);
  const [assessmentKind,setAssessmentKind]=useState<'strength'|'body'>('strength');
- function goto(p:Page){if(p==='Assessment')setAssessmentKind('strength');setPage(p)}
+ function goto(p:Page){setSelectedProgram(null);if(p==='Assessment')setAssessmentKind('strength');setPage(p)}
  function logBody(){setAssessmentKind('body');setPage('Assessment')}
  const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(!!supabase),[demo,setDemo]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[assessments,setAssessments]=useState<Assessment[]>([]),[measurements,setMeasurements]=useState<Measurement[]>([]),[page,setPage]=useState<Page>('Dashboard'),[error,setError]=useState(''),[recovery,setRecovery]=useState(false),[newPassword,setNewPassword]=useState('');
  useEffect(()=>{if(!supabase)return;const sb=supabase;let active=true;sb.auth.getSession().then(({data,error})=>{if(active){setSession(data.session);setLoading(false);if(error)setError(error.message)}});const {data}=sb.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='PASSWORD_RECOVERY')setRecovery(true);if(!s){setProfile(null);setAssessments([]);setMeasurements([]);}});return()=>{active=false;data.subscription.unsubscribe()}},[]);
@@ -52,7 +55,7 @@ function App(){
  useEffect(()=>{if(session&&!demo)void load(session);},[session?.user.id,demo]);
  function beginDemo(){setSession(null);setDemo(true);setProfile({display_name:'Demo athlete',share_leaderboard:false});try{const saved=JSON.parse(localStorage.getItem('cl-demo-v1')||'null');setAssessments(saved?.a??demoAssessments);setMeasurements(saved?.b??demoBody);}catch{setAssessments(demoAssessments);setMeasurements(demoBody);}setPage('Dashboard');}
  useEffect(()=>{if(demo)localStorage.setItem('cl-demo-v1',JSON.stringify({a:assessments,b:measurements}));},[demo,assessments,measurements]);
- async function signOut(){if(demo){setDemo(false);setProfile(null);setAssessments([]);setMeasurements([]);}else if(supabase){const {error}=await supabase.auth.signOut();if(error)setError(error.message);}setPage('Dashboard')}
+ async function signOut(){setSelectedProgram(null);if(demo){setDemo(false);setProfile(null);setAssessments([]);setMeasurements([]);}else if(supabase){const {error}=await supabase.auth.signOut();if(error)setError(error.message);}setPage('Dashboard')}
  const snapshots=useMemo(()=>monthly(assessments,a=>a.tested_on),[assessments]);
  const current=snapshots.at(-1);
  async function saveAssessment(a:Assessment){if(demo){setAssessments(old=>[...old.filter(x=>x.tested_on!==a.tested_on),a].sort((x,y)=>x.tested_on.localeCompare(y.tested_on)));return;}if(!supabase||!session)throw Error('Sign in first.');const {error}=await supabase.from('assessments').upsert({...a,user_id:session.user.id},{onConflict:'user_id,tested_on'});if(error)throw error;await load(session);}
@@ -63,7 +66,8 @@ function App(){
  if(!session&&!demo)return <Auth onDemo={beginDemo}/>;
  return <div className="app"><aside><Brand/><nav>{NAV.map(([p,ico])=><button key={p} className={page===p?'active':''} onClick={()=>goto(p)}><span className="nav-icon">{ico}</span>{p}</button>)}</nav><div className="side-bottom"><div className="avatar">{(profile?.display_name??'A').slice(0,1).toUpperCase()}</div><div><strong>{profile?.display_name??'Athlete'}</strong><small>{demo?'Demo mode':'Your account'}</small></div><button className="link logout" onClick={signOut}>Exit</button></div></aside><main className="content"><header><div><div className="eyebrow">CALISTHENICS LADDER</div><h1>{page}</h1></div><div className="header-actions"><button className="primary compact" onClick={()=>goto('Training')}>✓ Check in</button><button className="secondary compact mobile-exit" onClick={signOut}>Exit</button></div></header>{demo&&<div className="demo-banner">DEMO MODE · Sample data and local storage only — real accounts require Supabase.</div>}{error&&<div className="notice error" role="alert">{error} <button className="link" onClick={()=>session&&load(session)}>Retry</button></div>}{!profile&&!demo?<p>Loading your athlete profile…</p>:<>
  {page==='Dashboard'&&<Dashboard profile={profile} current={current} snapshots={snapshots} measurements={measurements} goto={goto} logBody={logBody}/>}
- {page==='Training'&&<Training key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} assessments={assessments} onAssess={()=>goto('Assessment')}/>}
+ {page==='Training'&&<Training key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} assessments={assessments} onAssess={()=>goto('Assessment')} onPrograms={()=>goto('Programs')} selection={selectedProgram} onClearSelection={()=>setSelectedProgram(null)}/>}
+ {page==='Programs'&&<Programs key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} recommended={current?score(current).level:undefined} onUse={selection=>{setSelectedProgram(selection);setPage('Training')}} onAssess={()=>goto('Assessment')}/>}
  {page==='Assessment'&&<AssessmentForm assessments={assessments} measurements={measurements} saveAssessment={saveAssessment} saveBody={saveBody} initialKind={assessmentKind}/>}
  {page==='Progress'&&<Progress assessments={assessments} measurements={measurements}/>}
  {page==='Roadmap'&&<Roadmap current={current} goto={setPage}/>}
@@ -75,7 +79,7 @@ function Dashboard({profile,current,snapshots,measurements,goto,logBody}:{profil
  const lastBody=monthly(measurements,m=>m.measured_on).at(-1),thisMonth=monthKey(today()),strengthDue=!current||monthKey(current.tested_on)!==thisMonth,bodyDue=!lastBody||monthKey(lastBody.measured_on)!==thisMonth;
  return <>
  <div className="greeting"><div><h2>Hello, {profile?.display_name??'athlete'}.</h2><p>See where you stand and what to work on next.</p></div><span className="tag">{monthLabel(today())} assessment cycle</span></div>
- <section className="panel training-cta"><div><h3>Training check-in</h3><p>Track every session and complete your exercise checklist.</p></div><button className="primary compact" onClick={()=>goto('Training')}>Open training log →</button></section>
+ <section className="panel training-cta"><div><h3>Training check-in</h3><p>Track every session and complete your exercise checklist.</p></div><div className="program-card-actions"><button className="secondary compact" onClick={()=>goto('Programs')}>Programs</button><button className="primary compact" onClick={()=>goto('Training')}>Open training log →</button></div></section>
  <div className="dashboard-grid"><section className="panel hero"><div className="hero-top"><div><div className="eyebrow">CALISTHENICS INDEX</div><div className="level">{s?.level??'Not ranked'}</div><div className="muted">{current?'Last tested '+formatDate(current.tested_on):'Complete your first assessment'}</div></div><div className="ring" style={{'--pct':(s?.ci??0)+'%'} as React.CSSProperties}><div><b>{s?.ci??'—'}</b><small>/ 100</small></div></div></div><div className="hero-foot">{s&&previous?<span className="gain">{signed(s.ci-previous.ci)} pts since previous recorded month</span>:<span>CI v1 · self-reported</span>}{s&&s.raw>s.ci&&<span>Qualification gate: {s.gate}</span>}</div></section>
  <section className="panel"><div className="eyebrow">PERFORMANCE BREAKDOWN</div>{[['Push strength',s?.push],['Pull strength',s?.pull],['Skills',s?.skills]].map(([name,amount])=><div className="bar-row" key={name}><div><span>{name}</span><b>{amount??'—'}</b></div><div className="bar"><i style={{width:(amount??0)+'%'}}/></div></div>)}<small className="muted">30% push · 30% pull · 40% skills</small></section>
  <section className="panel"><div className="section-head"><h3>Your next milestone</h3><button className="link" onClick={()=>goto('Roadmap')}>View roadmap →</button></div>{priority?<><h2>{SKILLS.find(x=>x[0]===priority.key)?.[1]}</h2><p>{priority.ready(current!)?'Start with the progression that matches your demonstrated ability.':'Build the foundation first: '+priority.prerequisites+'.'}</p><div className="step-strip">{priority.stages.map((v,i)=><span key={v}>{i+1}. {v}</span>)}</div></>:<p>{current?'All initial skill milestones achieved. Continue improving control and consistency.':'Log your baseline to unlock a suggested roadmap.'}</p>}</section>

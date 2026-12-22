@@ -103,3 +103,24 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .focus-list span{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
 .focus-list b{color:var(--text)}
 @media(max-width:920px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.program-filters{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}
+.program-filters select,.program-editor select{width:100%}
+.program-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.program-card{margin:0;display:flex;flex-direction:column;gap:9px}
+.program-card-top,.program-card-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.program-card-top{justify-content:space-between}
+.program-card p{margin:0}
+.program-card-actions{margin-top:4px}
+.template-list{display:grid;gap:6px;margin-top:8px}
+.template-list>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:#161d17;border-radius:7px;padding:9px;font-size:12px;overflow-wrap:anywhere}
+.template-list b,.template-list small{display:block}
+.template-list small,.planned-target{color:#b6d08d!important}
+.program-editor textarea{background:#121713;border:1px solid #465046;color:var(--text);border-radius:7px;padding:10px;font:inherit;min-height:85px;resize:vertical}
+.program-edit-exercise{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:9px}
+.program-edit-exercise .fields{margin-bottom:0}
+.program-publish{margin:18px 0;max-width:none}
+.inline-library{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px}
+.inline-library select{width:auto}
+@media(max-width:920px){.program-cards{grid-template-columns:1fr}}
+@media(max-width:620px){nav{grid-template-columns:repeat(7,minmax(49px,1fr));overflow-x:auto}.program-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.program-filters label:last-child{grid-column:span 2}.program-tabs{width:100%}.program-tabs button{flex:1}.program-card-actions .compact{padding:8px 10px;font-size:12px}.training-summary{flex-wrap:wrap}}

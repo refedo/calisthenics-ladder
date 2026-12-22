@@ -5,14 +5,16 @@ import type {TrainingItem,TrainingSession,TrainingCategory} from './training';
 
 import {categoryAbility} from './scoring';
 import type {Assessment} from './scoring';
+import {addProgramItems} from './programs';
+import type {ProgramSelection} from './programs';
 
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('en',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 const monthLabel=(month:string)=>new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T00:00:00Z'));
 const demoKey='cl-training-demo-v1';
 const message=(e:unknown)=>(e as {message?:string}).message??String(e);
-export function Training({demo,userId,assessments,onAssess}:{demo:boolean;userId?:string;assessments:Assessment[];onAssess:()=>void}){
+export function Training({demo,userId,assessments,onAssess,onPrograms,selection,onClearSelection}:{demo:boolean;userId?:string;assessments:Assessment[];onAssess:()=>void;onPrograms:()=>void;selection:ProgramSelection|null;onClearSelection:()=>void}){
  const today=trainingToday();
- const [date,setDate]=useState(today),[month,setMonth]=useState(today.slice(0,7));
+ const [date,setDate]=useState(selection?.date??today),[month,setMonth]=useState((selection?.date??today).slice(0,7));
  const [rows,setRows]=useState<TrainingSession[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[loadError,setLoadError]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const [name,setName]=useState(''),[details,setDetails]=useState(''),[category,setCategory]=useState<TrainingCategory>('Push'),[focus,setFocus]=useState('General'),[sets,setSets]=useState(''),[editing,setEditing]=useState<string|null>(null);
  useEffect(()=>{
@@ -63,7 +65,7 @@ export function Training({demo,userId,assessments,onAssess}:{demo:boolean;userId
  return <>
   <div className="training-summary">
    <div><h2>Training check-in</h2><p>Log your workout, tick off each exercise and watch your calendar light up.</p></div>
-   <button className="secondary compact" disabled={busy} onClick={()=>choose(today)}>Today</button>
+   <div className="program-card-actions"><button className="secondary compact" disabled={busy} onClick={onPrograms}>Choose program</button><button className="secondary compact" disabled={busy} onClick={()=>choose(today)}>Today</button></div>
   </div>
   {loadError&&<div role="alert" className="notice error">Training log unavailable: {loadError} <button className="link" onClick={()=>setRetry(n=>n+1)}>Retry</button></div>}
   <div className="training-grid">
@@ -84,19 +86,20 @@ export function Training({demo,userId,assessments,onAssess}:{demo:boolean;userId
    <section className="panel training-session">
     <div className="section-head"><div><div className="eyebrow">{date===today?'TODAY':'SELECTED SESSION'}</div><h3>{dateLabel(date)}</h3></div><span className={'tag '+(status==='completed'?'green':'')}>{status==='completed'?'✓ Completed':status==='partial'?'In progress':'Not logged'}</span></div>
     {loading?<p>Loading sessions…</p>:<>
+     {selection&&<div className="notice"><strong>{selection.template.title} · {selection.template.level}</strong><p>Add the planned checklist to {dateLabel(date)}. Existing items will be kept and planned targets will not be counted as actual results.</p><div className="program-card-actions"><button className="primary compact" disabled={!canEdit} onClick={async()=>{try{const next=addProgramItems(items,selection.template);if(next.length===items.length){setError('This template is already in the session.');onClearSelection();return;}if(await persist(next))onClearSelection();}catch(e){setError(message(e));}}}>Add workout</button><button className="link" disabled={busy} onClick={onClearSelection}>Cancel</button></div></div>}
      <div className="training-progress"><div><strong>{done} / {items.length}</strong> exercises done <span>{items.length?Math.round(done/items.length*100):0}%</span></div><div className="bar"><i style={{width:(items.length?done/items.length*100:0)+'%'}}/></div></div>
      {status==='completed'&&<div className="session-success" role="status">✓ Session accomplished!</div>}
      {items.length>0?<div className="exercise-list">{items.map(item=><div className={'exercise-row '+(item.done?'checked':'')} key={item.id}>
-      <label><input type="checkbox" checked={item.done} disabled={!canEdit} onChange={e=>void persist(items.map(x=>x.id===item.id?{...x,done:e.target.checked}:x))}/><span><strong>{item.name}</strong><small>{[item.category??'Uncategorized',item.focus&&item.focus!=='General'?item.focus:'',item.sets!=null?item.sets+' sets':'',item.details].filter(Boolean).join(' · ')}</small></span></label>
+      <label><input type="checkbox" checked={item.done} disabled={!canEdit} onChange={e=>void persist(items.map(x=>x.id===item.id?{...x,done:e.target.checked}:x))}/><span><strong>{item.name}</strong><small>{[item.category??'Uncategorized',item.focus&&item.focus!=='General'?item.focus:'',item.sets!=null?item.sets+' sets':'',item.details].filter(Boolean).join(' · ')}</small>{item.target&&<small className="planned-target">{item.block?item.block+' · ':''}Plan: {item.target}</small>}</span></label>
       <button className="link exercise-edit" disabled={!canEdit} onClick={()=>edit(item)}>Edit</button><button className="link exercise-remove" disabled={!canEdit} aria-label={'Remove '+item.name} title={'Remove '+item.name} onClick={()=>{if(editing===item.id)clearEditor();void persist(items.filter(x=>x.id!==item.id));}}>×</button>
      </div>)}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>({...i,done:true})))}>Mark all done</button>}
-     <form className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem={id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.done??false,category,focus,sets:sets===''?null:Number(sets)};if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
+     <form className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem={...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.done??false,category,focus,sets:sets===''?null:Number(sets)};if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
       <h3>{editing?'Edit exercise':'Add exercise'}</h3><label>Exercise<input value={name} required maxLength={100} placeholder="e.g. Pull-ups" disabled={!canEdit||(!editing&&items.length>=50)} onChange={e=>setName(e.target.value)}/></label>
       <div className="training-form-pair"><label>Category<select value={category} disabled={!canEdit} onChange={e=>{setCategory(e.target.value as TrainingCategory);setFocus('General');}}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={focus} disabled={!canEdit} onChange={e=>setFocus(e.target.value)}>{FOCUSES[category].map(f=><option key={f}>{f}</option>)}</select></label></div>
-     <label>Sets (optional)<input type="number" min="1" max="100" step="1" value={sets} placeholder="e.g. 3" disabled={!canEdit} onChange={e=>setSets(e.target.value)}/></label>
-     <label>Reps / time / load (optional)<input value={details} maxLength={100} placeholder="e.g. 8 reps, 10 seconds, +5 kg" disabled={!canEdit||(!editing&&items.length>=50)} onChange={e=>setDetails(e.target.value)}/></label>
+     <label>Actual sets (optional)<input type="number" min="1" max="100" step="1" value={sets} placeholder="e.g. 3" disabled={!canEdit} onChange={e=>setSets(e.target.value)}/></label>
+     <label>Actual reps / time / load (optional)<input value={details} maxLength={100} placeholder="e.g. 8 reps, 10 seconds, +5 kg" disabled={!canEdit||(!editing&&items.length>=50)} onChange={e=>setDetails(e.target.value)}/></label>
       <div className="training-editor-actions"><button className="primary compact" disabled={!canEdit||!name.trim()||(!editing&&items.length>=50)}>{editing?'Save changes':'+ Add exercise'}</button>{editing&&<button type="button" className="secondary compact" disabled={!canEdit} onClick={clearEditor}>Cancel</button>}</div>
      </form>
      {items.length===50&&<p className="small">Maximum 50 exercises per session.</p>}
