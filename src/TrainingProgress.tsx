@@ -9,7 +9,8 @@ function AerobicCard({rows}:{rows:Aerobic}){
  return <div className="category-card aerobic-card">
   <h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.500 3c-1.8 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7z"/><path d="M3.200 12h5.300l1-2 2 4.500 2-7 1.500 4.500h5.800"/></svg>Aerobic</h3>
   <div className="category-count">{km(t.metres,t.known)} <small>km</small></div>
-  {rows.length?<table><thead><tr><th>Movement</th><th>km</th></tr></thead><tbody>{rows.map(r=><tr key={r.name}><td>{r.name}</td><td>{km(r.metres,r.known)}</td></tr>)}</tbody></table>:<p>No aerobic work confirmed yet. Log running, row erg or ski erg under Train.</p>}
+  <div className="bar spacer" aria-hidden="true"/>
+  <div className="muscle-rows">{['Running','Row erg','Ski erg'].map(name=>{const r=rows.find(x=>x.name===name);return <div key={name}><span>{name}</span><strong>{r?km(r.metres,r.known):'—'}</strong></div>;})}</div>
  </div>;
 }
 export function TrainingProgress({log,weightKg}:{log:TrainingLog;weightKg?:number}){
@@ -24,8 +25,7 @@ export function TrainingProgress({log,weightKg}:{log:TrainingLog;weightKg?:numbe
   <div className="section-head"><h3>Lifetime training volume</h3><span className="tag">All sessions</span></div>
   <div className="rep-total"><strong>{summary.total.toLocaleString()}</strong><span> confirmed reps</span></div>
   <p className="calorie-total"><strong>≈ {calories.toLocaleString()} kcal</strong> burned, estimated from your reps{weightKg?', distance and body weight':' and distance for a 70 kg athlete'}. Timed holds are not counted.</p>
-  <div className="category-grid muscle-volume">{summary.categories.map(c=><div className="category-card" key={c.name}><h3>{c.name}</h3><div className="category-count">{c.reps.toLocaleString()} <small>reps</small></div><div className="bar"><i style={{width:(summary.total?100*c.reps/summary.total:0)+'%'}}/></div><div className="muscle-rows">{c.focus.map(f=><div key={f.name}><span>{f.name}</span><strong>{f.reps.toLocaleString()}</strong></div>)}</div></div>)}</div>
-  <AerobicCard rows={summary.aerobic}/>
+  <div className="category-grid muscle-volume">{summary.categories.map(c=><div className="category-card" key={c.name}><h3>{c.name}</h3><div className="category-count">{c.reps.toLocaleString()} <small>reps</small></div><div className="bar"><i style={{width:(summary.total?100*c.reps/summary.total:0)+'%'}}/></div><div className="muscle-rows">{c.focus.map(f=><div key={f.name}><span>{f.name}</span><strong>{f.reps.toLocaleString()}</strong></div>)}</div></div>)}<AerobicCard rows={summary.aerobic}/></div>
   <p className="small muted">{summary.uncategorizedReps>0?summary.uncategorizedReps.toLocaleString()+' reps have no category. ':''}Each completed repetition is assigned to its recorded primary focus only, not every muscle involved. Aerobic distance and holds are separate. {summary.unrecorded?summary.unrecorded+' completed non-aerobic entries have no numeric rep total.':''}</p>
   <h3 className="progress-subhead">Movement totals</h3>
   <div className="category-grid">{summary.families.map(f=><div className="category-card" key={f.name}><h3>{f.name}</h3><div className="category-count">{f.reps.toLocaleString()}</div></div>)}</div>
