@@ -264,3 +264,61 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
  .app .panel,.onboarding .panel{background-color:var(--panel)}
  .app aside,.auth .auth-form{background-color:#161c17}
 }
+
+
+/* Skills Roadmap: one focus skill, actionable tests and a repeatable review block. */
+.roadmap-heading{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.roadmap-heading p{margin-bottom:0}
+.roadmap-summary{display:flex;gap:20px;flex-wrap:wrap}
+.roadmap-summary>div{border-left:1px solid var(--line);padding-left:14px;display:grid;gap:2px}
+.roadmap-summary strong{font-size:16px;color:var(--accent)}
+.roadmap-summary small,.skill-current>div>small{color:var(--muted)}
+.skill-target{padding:0!important}
+.skill-target-art{min-height:245px;background-position:center;background-size:cover;display:flex;align-items:flex-end;padding:26px}
+.skill-target-info{max-width:460px}
+.skill-target-info h2{font-size:clamp(32px,5vw,54px);letter-spacing:-1.8px;margin:4px 0 12px}
+.skill-focus{color:#d1dbc9;max-width:340px}
+.skill-current{display:flex;align-items:center;gap:20px}
+.skill-current>div{display:grid;gap:1px}
+.skill-current strong{font-size:30px;line-height:1.2;color:#eaf2e5}
+.skill-current strong small{font-size:14px}
+.skill-current>div:last-child strong{color:var(--accent)}
+.skill-current>span{color:var(--muted);font-size:20px}
+.skill-target-controls{padding:16px 22px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.skill-target-controls label{flex:1;min-width:170px;max-width:340px}
+.skill-target-controls select{width:100%}
+.roadmap-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.skill-goal-list{display:grid;gap:17px;margin:16px 0}
+.skill-goal{display:grid;gap:7px}
+.goal-top,.goal-values{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.goal-top{font-size:14px}
+.goal-gap{color:#e5b87f;font-size:12px;text-align:right}
+.goal-values,.skill-goal>small{font-size:12px;color:var(--muted)}
+.skill-goal .gain{font-size:12px}
+.skill-checkpoints{padding:0;margin:18px 0;list-style:none;display:grid;gap:10px}
+.skill-checkpoints li{display:flex;align-items:center;gap:10px;font-size:13px}
+.checkpoint-num{display:grid;place-items:center;flex:0 0 26px;height:26px;border:1px solid #53604c;border-radius:50%;color:var(--accent);font-size:12px;font-weight:800}
+.checkpoint-num.reached{background:var(--accent);color:#17220e}
+.skill-checkpoints li>small{margin-left:auto}
+.skill-drills{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.skill-drills>div{display:grid;gap:2px}
+.skill-drills strong{font-size:13px}
+.skill-drills small:not(.gain){color:var(--muted)}
+.roadmap-cycle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.roadmap-cycle-grid>div{padding:13px;border:1px solid var(--line);border-radius:8px;display:grid;gap:5px;background:#141c16}
+.roadmap-cycle-grid strong{color:var(--accent);font-size:13px}
+.roadmap-cycle-grid small{color:var(--muted)}
+.prescription-list{display:grid;gap:0;margin-bottom:15px}
+.prescription-list>div{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+.prescription-list small{display:block;color:var(--muted)}
+.prescription-list b{text-align:right;white-space:nowrap}
+.skill-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.skill-picker{display:flex;gap:12px;justify-content:space-between;align-items:center;background:#151c16;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:left;min-width:0}
+.skill-picker>span{min-width:0}
+.skill-picker small{display:block;color:var(--muted);font-size:11px}
+.skill-picker b{text-align:right;color:var(--accent);white-space:nowrap}
+.skill-picker.selected{border-color:var(--accent);background:#293a23}
+.skills-empty img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:14px 0}
+.skills-roadmap a{color:var(--accent)}
+@media(max-width:900px){.roadmap-detail-grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:620px){.skill-target-art{padding:18px;min-height:220px;background-position:60% center}.skill-target-controls{padding:12px 16px}.roadmap-summary{gap:12px}.roadmap-summary>div{padding-left:9px}.roadmap-summary strong{font-size:14px}.roadmap-cycle-grid{grid-template-columns:1fr}.skill-picker-grid{grid-template-columns:1fr}.roadmap-heading{gap:14px}}

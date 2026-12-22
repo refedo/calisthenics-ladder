@@ -11,15 +11,18 @@ try{
  await db.query("insert into public.profiles(id,display_name) values($1,'Old athlete')",[old]);
  await db.exec(fs.readFileSync('supabase/upgrade_onboarding.sql','utf8'));
  await db.exec(fs.readFileSync('supabase/upgrade_onboarding.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/upgrade_advanced_skills.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/upgrade_advanced_skills.sql','utf8'));
  assert.equal((await db.query('select share_leaderboard from public.profiles where id=$1',[old])).rows[0].share_leaderboard,false);
  await db.query("insert into public.profiles(id,display_name) values($1,'New athlete'),($2,'Other athlete')",[fresh,other]);
  assert.equal((await db.query('select share_leaderboard from public.profiles where id=$1',[fresh])).rows[0].share_leaderboard,true);
- const date='2025-12-21', values={...blankValues(),push_ups:15,pull_ups:5,dips:5,handstand:10,squat_reps:20};
+ const date='2025-12-21', values={...blankValues(),push_ups:15,pull_ups:5,dips:5,handstand:10,squat_reps:20,handstand_push_up:2,one_arm_pull_up:1};
  await db.query('insert into public.body_measurements(user_id,measured_on,waist_cm) values($1,$2,87)',[fresh,date]);
  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${fresh}',false);`);
  const submit=(v=values,weight=80.12,share=true,expected='Advanced',started='2024-12-21')=>db.query('select public.complete_onboarding($1,$2,$3,$4,$5,$6,$7)',[weight,started,true,expected,share,date,JSON.stringify(v)]);
  await assert.rejects(submit({...values,push_ups:1.5}));
  await assert.rejects(submit({...values,push_ups:null}));
+ await assert.rejects(submit({...values,one_arm_handstand:1.5}));
  await assert.rejects(submit(values,0));
  await assert.rejects(submit(values,80,true,'Invalid'));
  assert.equal((await db.query('select * from public.assessments')).rows.length,0);
@@ -33,6 +36,9 @@ try{
  const assessment=(await db.query('select * from public.assessments')).rows[0];
  assert.equal(assessment.push_ups,15);
  assert.equal(assessment.squat_reps,20);
+ assert.equal(assessment.handstand_push_up,2);
+ assert.equal(assessment.one_arm_pull_up,1);
+ assert.equal(assessment.one_arm_handstand,null);
  assert.equal(assessment.plank_sec,null);
  const body=(await db.query('select * from public.body_measurements')).rows[0];
  assert.equal(Number(body.weight_kg),80.12);
@@ -57,3 +63,4 @@ try{
  await assert.rejects(submit());
  console.log('Onboarding atomic save, duplicate protection, score parity, default opt-in, opt-out and RLS passed.');
 }finally{await db.close();}
+

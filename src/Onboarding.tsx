@@ -1,18 +1,18 @@
 import {useState} from 'react';
 import type {FormEvent} from 'react';
-import {STRENGTH,SKILLS,EXTRA_BENCHMARKS,LEVELS,score,categoryAbility} from './scoring';
+import {STRENGTH,SKILLS,ADVANCED_SKILLS,EXTRA_BENCHMARKS,LEVELS,score,categoryAbility} from './scoring';
 import type {Assessment,Measurement} from './scoring';
 import {nextTarget,parseBaseline} from './onboarding';
 import type {AssessmentInputs,Level,OnboardingSubmission} from './onboarding';
 
-export function NextTarget({assessment,expected}:{assessment:Assessment;expected?:Level|null}){
- const {level,skill}=nextTarget(assessment);
+export function NextTarget({assessment,skillAssessment,expected}:{assessment:Assessment;skillAssessment?:Assessment;expected?:Level|null}){
+ const {level,skill}=nextTarget(assessment,skillAssessment);
  return <div className="next-target">
    <div><span className="eyebrow">NEXT LEVEL</span><h3>{level?level.level:'Maintain Elite'}</h3>
    <p>{level?<><b>{level.points} CI</b> · {level.gap} more point{level.gap===1?'':'s'}. Strength and skill qualification gates also apply.</>:'Focus on consistency and controlled technique.'}</p></div>
    {expected&&<div><span className="eyebrow">YOUR LONG-TERM GOAL</span><h3>{expected}</h3></div>}
    {skill&&<div><span className="eyebrow">NEXT SKILL MILESTONE</span><h3>{skill.label} · {skill.target} {skill.unit}</h3>
-   <p>{skill.current} {skill.unit} recorded. {skill.ready?'Work through the appropriate progression.':'Build the foundation first: '+skill.prerequisites+'.'}</p></div>}
+   <p>{skill.current===null?'Not tested.':skill.current+' '+skill.unit+' recorded.'} {skill.ready?'Work through the appropriate progression.':'Build the foundation first: '+skill.prerequisites+'.'}</p></div>}
  </div>;
 }
 
@@ -42,7 +42,7 @@ export function Onboarding({name,date,measurement,shareLeaderboard,save,onFinish
  {step===3&&result&&scored?<section className="panel onboarding-result">
   <div className="hero-top"><div><div className="eyebrow">YOUR BASELINE · SELF-REPORTED</div><div className="level">{scored.level}</div><p>Welcome to the ladder, {name}.</p></div><div className="ring" style={{'--pct':scored.ci+'%'} as React.CSSProperties}><div><b>{scored.ci}</b><small>/ 100 CI</small></div></div></div>
   <div className="onboarding-breakdown">{categoryAbility([result]).map(item=><div key={item.category}><small>{item.category}</small><strong>{item.value??'—'}{item.value!=null?'%':''}</strong></div>)}<div><small>Skills</small><strong>{scored.skills}%</strong></div></div>
-  <p className="small muted">CI v1 uses push, pull and skills; optional legs and core benchmarks are tracked separately. Your baseline and weight have been saved.</p>
+  <p className="small muted">CI uses push, pull and skills; optional legs and core benchmarks are tracked separately. Your baseline and weight have been saved.</p>
   <NextTarget assessment={result} expected={expected||null}/>
   <div className="onboarding-actions">{program==='yes'?<><button className="secondary" onClick={()=>onFinish(false)}>Dashboard</button><button className="primary" onClick={()=>onFinish(true)}>Find training programs</button></>:<button className="primary" onClick={()=>onFinish(false)}>Go to dashboard</button>}</div>
  </section>:<form className="panel onboarding-form" onSubmit={advance} key={step}><fieldset disabled={busy} className="onboarding-fields">
@@ -57,6 +57,7 @@ export function Onboarding({name,date,measurement,shareLeaderboard,save,onFinish
   {step===1&&<><h2>Your current strength</h2><p>Enter your known maximum strict, clean repetitions in one set. Enter 0 for movements you cannot perform. Don't test through pain or guess.</p><div className="fields">{STRENGTH.map(([key,label])=><label key={key}>{label}<input required type="number" min="0" max="1000" step="1" inputMode="numeric" value={values[key]??''} onChange={e=>setValue(key,e.target.value)} placeholder="Reps"/></label>)}</div></>}
   {step===2&&<><h2>Your skills & benchmarks</h2><p>Enter known full-position holds or strict repetitions. Set unmastered or untested skills to 0; this gives a conservative initial level. Advanced attempts are not required.</p><div className="fields">{SKILLS.map(([key,label,,unit])=><label key={key}>{label} ({unit})<input required type="number" min="0" max="1000" step="1" inputMode="numeric" value={values[key]??''} onChange={e=>setValue(key,e.target.value)} placeholder="0"/></label>)}</div>
    <button type="button" className="link" onClick={()=>setValues(old=>({...old,...Object.fromEntries(SKILLS.filter(([key])=>!old[key]).map(([key])=>[key,'0']))}))}>Set remaining skills to 0</button>
+   <h4>Advanced skills (optional)</h4><p>Enter only known strict freestanding results. For one-arm skills record your best side. Leave untested skills blank.</p><div className="fields">{ADVANCED_SKILLS.map(([key,label,,unit])=><label key={key}>{label} ({unit})<input type="number" min="0" max="1000" step="1" inputMode="numeric" value={values[key]??''} onChange={e=>setValue(key,e.target.value)} placeholder="Not tested"/></label>)}</div>
    <h4>Optional legs & core benchmarks</h4><p>Leave untested movements blank. These track separate abilities, not CI points.</p><div className="fields">{EXTRA_BENCHMARKS.map(([key,label,unit])=><label key={key}>{label} ({unit})<input type="number" min="0" max="1000" step="1" inputMode="numeric" value={values[key]??''} onChange={e=>setValue(key,e.target.value)} placeholder="Not tested"/></label>)}</div>
   </>}
   </fieldset>
@@ -65,3 +66,4 @@ export function Onboarding({name,date,measurement,shareLeaderboard,save,onFinish
  </form>}
  </main>;
 }
+
