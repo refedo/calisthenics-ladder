@@ -1,1 +1,80 @@
-# calisthenics-ladder
+# Calisthenics Ladder
+
+A lightweight, mobile-friendly community tracker for strength, calisthenics skills and personal progress. No paid services or AI are needed for the scoring engine.
+
+## MVP
+
+- Supabase email/password account creation, email confirmation, sign-in, password reset and sign-out
+- Private athlete-specific assessment and body-measurement history
+- Deterministic Calisthenics Index (CI) and qualification gates
+- Monthly trends; multiple dated records are allowed, and the latest per calendar month feeds charts
+- Skill readiness and progression suggestions
+- Opt-in community leaderboard, overall and month-over-month improvement; results are self-reported
+
+## Run locally
+
+Use Node.js 22.12+ and npm.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+```
+
+Without Supabase variables the app runs in clearly labeled local-only demo mode. Demo data is never submitted to the shared leaderboard.
+
+## Connect the database and live accounts
+
+1. Create a fresh Supabase project.
+2. Open the SQL Editor and run [supabase/schema.sql](supabase/schema.sql) once. It creates three tables, RLS policies and a narrow opt-in leaderboard view. Use a new project, not a production database.
+3. Under Authentication, enable email/password sign-up. Keep email confirmation enabled. Configure the website URL and allowed redirects to your local development URL and production domain.
+4. Set the environment variables in `.env.local` (copy `.env.example`):
+   - `VITE_SUPABASE_URL` — Project URL
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` — publishable/anon key only
+5. Restart the dev server. Create two test accounts and confirm both email addresses. Log different assessments, opt in, and verify each sees the other's score without seeing private measurements.
+6. For Vercel, import the GitHub repository as a Vite project (`npm run build`, output `dist`). Set the same two environment variables in the host dashboard, then add the deployed domain to the Supabase Auth settings. Use deployment defaults; no server-side secret key is needed.
+
+Never put database passwords, service-role keys or personal data in this public repository. Client connectivity uses the publishable key with RLS; the database calculates leaderboard points from assessment rows, not a score sent by the client.
+
+## CI v1 — provisional scoring
+
+Four push movements contribute 30%, two pull movements 30%, seven skills 40%. Each metric is divided by its provisional maximum anchor and capped at 100%. Category scores are averaged, weighted and rounded. The qualification gate then caps the final CI.
+
+| Metric | 100% anchor |
+| --- | ---: |
+| Push-ups | 50 reps |
+| Dips | 25 reps |
+| Diamond push-ups | 30 reps |
+| Pike push-ups | 25 reps |
+| Pull-ups / chin-ups | 20 reps each |
+| Handstand | 45 sec |
+| Muscle-up | 5 reps |
+| Front / back lever | 20 sec each |
+| L-sit | 30 sec |
+| Human flag | 15 sec |
+| Planche | 10 sec |
+
+Qualification gates use strict full-position skill milestones: handstand 15 s, muscle-up 1 rep, front/back lever 5 s, L-sit 15 s, human flag 5 s, planche 3 s. Count distinct achieved milestones, not attempts.
+
+| Level | CI range | Gate |
+| --- | --- | --- |
+| Beginner | 0–24 | No gate |
+| Novice | 25–44 | 5 push-ups, 1 pull-up, 1 dip |
+| Intermediate | 45–64 | 15 push-ups, 5 pull-ups, 5 dips; 10 s handstand or L-sit, or one full skill milestone |
+| Advanced | 65–74 | 25 push-ups, 8 pull-ups, 10 dips, two skill milestones |
+| Expert | 75–89 | 35 push-ups, 12 pull-ups, 15 dips, three skill milestones |
+| Elite | 90–100 | 45 push-ups, 18 pull-ups, 22 dips, five skill milestones, plus a 10 s front lever or 5 s planche |
+
+The score is the lesser of the weighted raw score and the highest qualified range ceiling. The actual level is the range the final score falls into. Body measurements are excluded from ranking. The client and database implement the same rules; this is a startup scoring model, not validated athletic standards. Keep CI v1 stable for comparability, and version any later revisions.
+
+## Assessment rules
+
+Use consistent strict form and stop at technical failure rather than forced repetitions. Log zero for unmastered or unavailable skills. Skill durations are full-position holds, not tuck progressions. Athletes can record tests over several sessions and enter a dated summary. Body measurements are optional and private; log circumferences rather than diameters.
+
+The leaderboard shows only display names, CI, level, last test date and score improvement for athletes who opt in. Improvement requires the latest assessment per calendar month in two consecutive months; the monthly leaderboard displays current-month results only. Data and rankings are self-reported, not video-verified. No weight-loss goals or body rankings are included.
+
+## Tests and scope
+
+`npm test` checks scoring limits, gating, progressions, monthly aggregation and the SQL schema in an embedded PostgreSQL instance (mock Auth identity, two-account RLS isolation, score calculation and leaderboard opt-in). Real email confirmation and hosted Supabase authentication still require a live project for final verification. Skill prerequisites are suggestions, not clinical or coaching standards. The MVP deliberately excludes payments, public profiles, social feeds and admin tooling.
+
