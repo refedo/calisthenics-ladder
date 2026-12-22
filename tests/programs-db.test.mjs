@@ -9,6 +9,8 @@ await db.exec(fs.readFileSync('supabase/upgrade_programs.sql','utf8'));
 await db.exec(fs.readFileSync('supabase/upgrade_programs.sql','utf8'));
 await db.exec(fs.readFileSync('supabase/upgrade_aerobic_category.sql','utf8'));
 await db.exec(fs.readFileSync('supabase/upgrade_aerobic_category.sql','utf8'));
+await db.exec(fs.readFileSync('supabase/upgrade_lower_chest.sql','utf8'));
+await db.exec(fs.readFileSync('supabase/upgrade_lower_chest.sql','utf8'));
 const M='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',A='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 await db.query('insert into auth.users values($1),($2)',[M,A]);await db.query('insert into public.program_managers values($1)',[M]);
 const ex=[{name:'Supported row',category:'Pull',focus:'Upper back',target:'Easy controlled sets',block:'Strength'}];
@@ -19,6 +21,8 @@ await assert.rejects(put('bad-aerobic','t6','Beginner',true,[{name:'Run',categor
 await assert.rejects(put('bad','t3','Beginner',true,[{...ex[0],target:'Not recorded'}]));
 await assert.rejects(put('bad2','t4','Beginner',true,[{...ex[0],focus:'Calves'}]));
 await assert.rejects(put('dupe','t1','Beginner',true));
+await put('lower','t7','Beginner',false,[{name:'Chest dips',category:'Push',focus:'Lower chest',target:'',block:''}]);
+await db.query("delete from public.program_templates where id='lower'");
 assert.equal((await db.query('select * from public.program_templates')).rows.length,2);
 await db.exec(`select set_config('request.jwt.claim.sub','${A}',false);`);
 assert.deepEqual((await db.query('select id from public.program_templates')).rows,[{id:'published'}]);

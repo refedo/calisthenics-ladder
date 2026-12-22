@@ -162,10 +162,8 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 
 .section-actions{display:flex;justify-content:flex-end;margin:0 0 12px}
 
-.aerobic-card{margin-top:10px}
-.aerobic-card h3{display:flex;align-items:center;gap:8px}
-.aerobic-card svg{width:22px;height:22px;color:var(--accent);flex:none}
-.aerobic-card td:not(:first-child),.aerobic-card th:not(:first-child){text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
-.aerobic-card p{margin:0}
+.aerobic-card h3{display:flex;align-items:center;gap:6px}
+.aerobic-card .spacer{visibility:hidden}
+.aerobic-card svg{width:18px;height:18px;color:var(--accent);flex:none}
 .calorie-total{margin:-6px 0 16px}
 .calorie-total strong{color:var(--accent);font-size:18px}
