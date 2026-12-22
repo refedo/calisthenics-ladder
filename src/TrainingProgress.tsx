@@ -23,7 +23,7 @@ export function TrainingProgress({log,weightKg}:{log:TrainingLog;weightKg?:numbe
  <section className="panel rep-tracker">
   <div className="section-head"><h3>Lifetime training volume</h3><span className="tag">All sessions</span></div>
   <div className="rep-total"><strong>{summary.total.toLocaleString()}</strong><span> confirmed reps</span></div>
-  <p className="calorie-total"><strong>≈ {calories.toLocaleString()} kcal</strong> burned, estimated from your reps and distance{weightKg?' and body weight':' for a 70 kg athlete'}. Timed holds are not counted.</p>
+  <p className="calorie-total"><strong>≈ {calories.toLocaleString()} kcal</strong> burned, estimated from your reps{weightKg?', distance and body weight':' and distance for a 70 kg athlete'}. Timed holds are not counted.</p>
   <div className="category-grid muscle-volume">{summary.categories.map(c=><div className="category-card" key={c.name}><h3>{c.name}</h3><div className="category-count">{c.reps.toLocaleString()} <small>reps</small></div><div className="bar"><i style={{width:(summary.total?100*c.reps/summary.total:0)+'%'}}/></div><div className="muscle-rows">{c.focus.map(f=><div key={f.name}><span>{f.name}</span><strong>{f.reps.toLocaleString()}</strong></div>)}</div></div>)}</div>
   <AerobicCard rows={summary.aerobic}/>
   <p className="small muted">{summary.uncategorizedReps>0?summary.uncategorizedReps.toLocaleString()+' reps have no category. ':''}Each completed repetition is assigned to its recorded primary focus only, not every muscle involved. Aerobic distance and holds are separate. {summary.unrecorded?summary.unrecorded+' completed non-aerobic entries have no numeric rep total.':''}</p>
