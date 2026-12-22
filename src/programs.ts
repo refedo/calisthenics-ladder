@@ -1,5 +1,5 @@
 import {LEVELS} from './scoring.ts';
-import {CATEGORIES,FOCUSES,plannedRepCount} from './training.ts';
+import {CATEGORIES,FOCUSES,plannedRepCount,classifyMovement,normalizedExercise} from './training.ts';
 import type {TrainingCategory,TrainingItem} from './training.ts';
 export type ProgramLevel=typeof LEVELS[number];
 export type ProgramExercise={name:string;category:TrainingCategory;focus:string;target:string;block:string};
@@ -17,7 +17,7 @@ export function validateProgram(value:unknown):ProgramTemplate{
   if(!e||!field(e.name,100,true)||!CATEGORIES.includes(e.category)||!field(e.focus,50,true)||!FOCUSES[e.category].includes(e.focus)||!field(e.target,300)||!field(e.block,100))throw Error('Invalid exercise in '+t.title+'. Check category, focus and target.');
  }
  if(t.published&&t.exercises.some(e=>!e.target.trim()||/not recorded|unclear|confirm/i.test(e.target)))throw Error('Resolve missing or uncertain exercise targets before publishing '+t.title+'.');
- return {id:t.id,theme:t.theme,title:t.title,collection:t.collection,level:t.level,source_on:t.source_on,weekday:t.weekday,notes:t.notes,exercises:t.exercises.map(e=>({name:e.name,category:e.category,focus:e.focus,target:e.target,block:e.block})),published:t.published};
+ return {id:t.id,theme:t.theme,title:t.title,collection:t.collection,level:t.level,source_on:t.source_on,weekday:t.weekday,notes:t.notes,exercises:t.exercises.map(e=>classifyMovement({name:e.name,category:e.category,focus:e.focus,target:e.target,block:e.block})),published:t.published};
 }
 export function parseProgramImport(raw:string):ProgramTemplate[]{
  const data=JSON.parse(raw);
@@ -27,7 +27,7 @@ export function parseProgramImport(raw:string):ProgramTemplate[]{
  return rows;
 }
 export function programItems(t:ProgramTemplate,id:()=>string=()=>crypto.randomUUID()):TrainingItem[]{
- return t.exercises.map((e,index)=>({id:id(),name:e.name,category:e.category,focus:e.focus,details:'',sets:null,done:false,planned_reps:plannedRepCount(e.target,e.block),actual_reps:null,target:e.target,block:e.block,template_id:t.id,template_level:t.level,template_index:index}));
+ return t.exercises.map((raw,index)=>{const e=classifyMovement(raw);return ({id:id(),name:e.name,category:e.category,focus:e.focus,details:'',sets:null,done:false,planned_reps:e.category==='Aerobic'?null:plannedRepCount(e.target,e.block),actual_reps:null,target:e.target,block:e.block,template_id:t.id,template_level:t.level,template_index:index});});
 }
 export function addProgramItems(existing:TrainingItem[],t:ProgramTemplate,id?:()=>string){
  const missing=programItems(t,id).filter(e=>!existing.some(i=>i.template_id===t.id&&i.template_index===e.template_index));
@@ -37,9 +37,18 @@ export function addProgramItems(existing:TrainingItem[],t:ProgramTemplate,id?:()
 export function archivedProgramsForDate(rows:ProgramTemplate[],date:string){
  return rows.filter(t=>t.published&&t.source_on===date).sort((a,b)=>a.id.localeCompare(b.id));
 }
-export function exerciseLibrary(rows:ProgramTemplate[]){
+const AEROBIC_MOVEMENTS:ProgramExercise[]=['Ski erg','Row erg','Running'].map(name=>({name,category:'Aerobic',focus:'Endurance',target:'',block:''}));
+// Use one catalogue, taking the most recent matching-level prescription when available.
+// A target and its block are inseparable; don't borrow expert volume for a beginner.
+export function exerciseLibrary(rows:ProgramTemplate[],level?:ProgramLevel){
  const items=new Map<string,ProgramExercise>();
- for(const t of rows)for(const e of t.exercises){const key=e.category+'|'+e.name.trim().toLowerCase();if(!items.has(key))items.set(key,e);}
+ for(const t of [...rows].sort((a,b)=>Number(b.level===level)-Number(a.level===level)||(b.source_on??'').localeCompare(a.source_on??'')||a.id.localeCompare(b.id))){
+  for(const raw of t.exercises){
+   const e=classifyMovement(raw),key=normalizedExercise(e.name);
+   if(!items.has(key))items.set(key,{...e,...(level&&t.level!==level?{target:'',block:''}:{})});
+  }
+ }
+ for(const e of AEROBIC_MOVEMENTS)if(!items.has(normalizedExercise(e.name)))items.set(normalizedExercise(e.name),e);
  return [...items.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 // Generic sample only; real archive data is imported privately by a program manager.
