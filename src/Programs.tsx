@@ -9,10 +9,12 @@ import {MovementPicker} from './MovementPicker';
 const err=(e:unknown)=>(e as {message?:string}).message??String(e);
 const fields='id,theme,title,collection,level,source_on,weekday,notes,exercises,published';
 const labelDate=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
-export function Programs({demo,userId,recommended,onUse,onAssess}:{demo:boolean;userId?:string;recommended?:ProgramLevel;onUse:(s:ProgramSelection)=>void;onAssess:()=>void}){
+export function Programs({section,demo,userId,recommended,onUse,onAssess}:{section:'sessions'|'library';demo:boolean;userId?:string;recommended?:ProgramLevel;onUse:(s:ProgramSelection)=>void;onAssess:()=>void}){
  const [rows,setRows]=useState<ProgramTemplate[]>([]),[manager,setManager]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- const [view,setView]=useState<'sessions'|'library'|'manage'>('sessions'),[level,setLevel]=useState<ProgramLevel| 'All'>(recommended??'Beginner'),[query,setQuery]=useState(''),[collection,setCollection]=useState('All'),[expanded,setExpanded]=useState<string|null>(null);
+ const [managing,setManaging]=useState(false),[level,setLevel]=useState<ProgramLevel| 'All'>(recommended??'Beginner'),[query,setQuery]=useState(''),[collection,setCollection]=useState('All'),[expanded,setExpanded]=useState<string|null>(null);
  const [editor,setEditor]=useState<ProgramTemplate|null>(null),[importRows,setImportRows]=useState<ProgramTemplate[]>([]);
+ const view=section==='library'?'library':managing&&manager?'manage':'sessions';
+ useEffect(()=>{setQuery('');setManaging(false);},[section]);
  useEffect(()=>{
   let active=true;setLoading(true);setError('');
   async function load(){
@@ -60,8 +62,8 @@ export function Programs({demo,userId,recommended,onUse,onAssess}:{demo:boolean;
  }
  function editExercise(index:number,patch:Partial<ProgramExercise>){setEditor(t=>t?{...t,exercises:t.exercises.map((e,i)=>i===index?{...e,...patch}:e)}:t);}
  return <>
- <div className="training-summary"><div><h2>Training programs</h2><p>Choose a published session for your ability, then log your own completed work.</p></div>{recommended?<span className="tag green">CI suggestion: {recommended}</span>:<button className="secondary compact" onClick={onAssess}>Assess your level</button>}</div>
- <div className="tabs program-tabs"><button className={view==='sessions'?'active':''} onClick={()=>{setView('sessions');setQuery('')}}>Sessions</button><button className={view==='library'?'active':''} onClick={()=>{setView('library');setQuery('')}}>Exercise library</button>{manager&&<button className={view==='manage'?'active':''} onClick={()=>setView('manage')}>Manage</button>}</div>
+ {section==='sessions'&&<div className="training-summary"><div><h2>Training programs</h2><p>Choose a published session for your ability, then log your own completed work.</p></div>{recommended?<span className="tag green">CI suggestion: {recommended}</span>:<button className="secondary compact" onClick={onAssess}>Assess your level</button>}</div>}
+ {section==='sessions'&&manager&&<div className="section-actions"><button className="secondary compact" onClick={()=>{setManaging(!managing);setQuery('')}}>{managing?'← Back to sessions':'Manage programs'}</button></div>}
  {error&&<div className="notice error" role="alert">{error} <button className="link" onClick={()=>setRetry(n=>n+1)}>Retry</button></div>}
  {notice&&<div className="notice" role="status">{notice}</div>}
  {loading?<p>Loading training programs…</p>:view==='sessions'?<>
