@@ -403,3 +403,35 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .essentials-routine p{margin-top:6px}
 @media(max-width:1050px){.essentials-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.essentials-tip{flex-wrap:wrap;align-items:flex-start;gap:10px}.essentials-tip-copy{flex-basis:calc(100% - 52px)}.essentials-tip-link{margin-left:52px}.essentials-intro{align-items:flex-start;flex-direction:column}.essentials-routine>div{grid-template-columns:1fr}}
+
+/* Foundation ladder and progression philosophy. */
+.foundation-ladder .section-head{align-items:flex-start}
+.foundation-ladder .section-head p{margin:4px 0 0}
+.foundation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.foundation-track{min-width:0;background:#151c16;border:1px solid var(--line);border-radius:9px;padding:12px}
+.foundation-track summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:42px}
+.foundation-track summary::-webkit-details-marker{display:none}
+.foundation-track summary::after{content:'+';color:var(--accent);font-size:18px}
+.foundation-track[open] summary::after{content:'−'}
+.foundation-track summary div{flex:1;min-width:0}
+.foundation-track summary strong,.foundation-track summary small{display:block}
+.foundation-track summary small{color:var(--muted);margin-top:3px}
+.foundation-track summary>span{font-size:12px}
+.foundation-track summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.foundation-track .skill-checkpoints{margin:0}
+.foundation-track .skill-checkpoints li:last-child{border-bottom:0}
+.roadmap-principles{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#263522;border-color:#465e37}
+.roadmap-principles p{margin:4px 0 0}
+.roadmap-principles button{flex:none}
+@media(max-width:620px){.foundation-grid{grid-template-columns:1fr}.roadmap-principles{align-items:flex-start;flex-direction:column}}
+.essential-icon.consistency,.essential-icon.form,.essential-icon.injury{color:var(--accent)}
+.essential-icon.technique{color:#a8d8e4;background:#223a40;border-color:#45606a}
+.tempo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.tempo-grid>div{background:#151c16;border:1px solid var(--line);border-radius:9px;padding:14px}
+.tempo-grid h2{color:var(--accent);font-variant-numeric:tabular-nums}
+.tempo-grid small{color:var(--muted)}
+.tempo-phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}
+.tempo-phases span{font-size:11px;background:#2a3b24;border-radius:5px;padding:6px 2px;text-align:center;color:#dbe9c9}
+.tempo-phases b{font-size:14px;color:var(--accent)}
+.tempo-guide>p:last-child{margin-bottom:0}
+@media(max-width:620px){.tempo-grid{grid-template-columns:1fr}}

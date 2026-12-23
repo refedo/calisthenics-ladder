@@ -132,15 +132,15 @@ export const blankValues=()=>Object.fromEntries([...STRENGTH,...SKILLS].map(([k]
 export type RoadmapGoal={key:StrengthKey|SkillKey;target:number};
 type RoadmapDefinition={key:SkillKey;advanced?:boolean;goals:RoadmapGoal[];stages:string[];milestone:number};
 const definitions:RoadmapDefinition[]=[
-  {key:'l_sit',goals:[{key:'dips',target:5},{key:'push_ups',target:10}],stages:['Seated compression','Supported tuck sit','One-leg L-sit','Full L-sit'],milestone:15},
+  {key:'l_sit',goals:[{key:'dips',target:5},{key:'push_ups',target:10}],stages:['Seated compression','Supported tuck sit','Band-assisted tuck','Tuck L-sit','One-leg L-sit','Band-assisted L-sit','Full L-sit'],milestone:15},
   {key:'handstand',goals:[{key:'push_ups',target:15},{key:'pike_push_ups',target:8}],stages:['Wall-facing hold','Wall balance drills','Freestanding attempts','Controlled freestanding hold'],milestone:15},
-  {key:'muscle_up',goals:[{key:'pull_ups',target:10},{key:'dips',target:12},{key:'chin_ups',target:8}],stages:['High pull-up','Straight-bar support and dip','Assisted transition','Strict muscle-up'],milestone:1},
-  {key:'back_lever',goals:[{key:'pull_ups',target:8},{key:'l_sit',target:15}],stages:['Tuck','Advanced tuck','One-leg / straddle','Full back lever'],milestone:5},
-  {key:'front_lever',goals:[{key:'pull_ups',target:12},{key:'chin_ups',target:10},{key:'l_sit',target:15}],stages:['Tuck','Advanced tuck','One-leg / straddle','Full front lever'],milestone:5},
-  {key:'human_flag',goals:[{key:'pull_ups',target:12},{key:'dips',target:15},{key:'pike_push_ups',target:12}],stages:['Supported vertical flag','Tuck flag','Straddle flag','Full human flag'],milestone:5},
-  {key:'planche',goals:[{key:'dips',target:15},{key:'pike_push_ups',target:15},{key:'push_ups',target:25},{key:'l_sit',target:15}],stages:['Planche lean','Tuck planche','Advanced tuck / straddle','Full planche'],milestone:3},
+  {key:'muscle_up',goals:[{key:'pull_ups',target:10},{key:'dips',target:12},{key:'chin_ups',target:8}],stages:['High pull-up','Straight-bar support and dip','Assisted transition','Band-assisted muscle-up','Kipping muscle-up (optional)','Strict muscle-up'],milestone:1},
+  {key:'back_lever',goals:[{key:'pull_ups',target:8},{key:'l_sit',target:15}],stages:['Supported tuck','Band-assisted tuck','Tuck','Advanced tuck','One-leg / straddle','Band-assisted full hold','Full back lever'],milestone:5},
+  {key:'front_lever',goals:[{key:'pull_ups',target:12},{key:'chin_ups',target:10},{key:'l_sit',target:15}],stages:['Band-assisted tuck','Tuck','Advanced tuck','One-leg / straddle','Band-assisted full hold','Full front lever'],milestone:5},
+  {key:'human_flag',goals:[{key:'pull_ups',target:12},{key:'dips',target:15},{key:'pike_push_ups',target:12}],stages:['Supported vertical flag','Band-assisted tuck','Tuck flag','Straddle flag','Band-assisted full hold','Full human flag'],milestone:5},
+  {key:'planche',goals:[{key:'dips',target:15},{key:'pike_push_ups',target:15},{key:'push_ups',target:25},{key:'l_sit',target:15}],stages:['Planche lean','Band-assisted tuck','Tuck planche','Advanced tuck / straddle','Band-assisted full hold','Full planche'],milestone:3},
   {key:'handstand_push_up',advanced:true,goals:[{key:'handstand',target:30},{key:'pike_push_ups',target:15},{key:'dips',target:15}],stages:['Elevated bike push-up','Wall handstand push-up','Controlled negative','Freestanding handstand push-up'],milestone:1},
-  {key:'one_arm_pull_up',advanced:true,goals:[{key:'pull_ups',target:15},{key:'chin_ups',target:15}],stages:['Archer pull-up','Offset assisted pull','Assisted one-arm pull-up','Strict one-arm pull-up'],milestone:1},
+  {key:'one_arm_pull_up',advanced:true,goals:[{key:'pull_ups',target:15},{key:'chin_ups',target:15}],stages:['Archer pull-up','Offset assisted pull','Assisted one-arm pull-up','Band-assisted one-arm pull-up','Strict one-arm pull-up'],milestone:1},
   {key:'one_arm_handstand',advanced:true,goals:[{key:'handstand',target:45},{key:'pike_push_ups',target:15},{key:'l_sit',target:15}],stages:['Controlled weight shifts','Fingertip-assisted balance','Assisted one-arm balance','Freestanding one-arm handstand'],milestone:3},
 ];
 export const ROADMAP=definitions.map(d=>({...d,

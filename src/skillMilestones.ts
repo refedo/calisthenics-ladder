@@ -1,17 +1,48 @@
 import {ALL_SKILLS,score} from './scoring.ts';
-import type {SkillKey,Assessment,Values} from './scoring.ts';
+import type {SkillKey,StrengthKey,Assessment,Values} from './scoring.ts';
 import {normalizedExercise,repNumber} from './training.ts';
 import type {TrainingSession,TrainingItem,SkillResult} from './training.ts';
 import type {ProgramExercise,ProgramTemplate} from './programs.ts';
 
-export type SkillMetric={name:string;unit:'reps'|'sec';bothSides?:boolean;category:ProgramExercise['category'];focus:string;aliases?:string[]};
-export type Milestone=SkillMetric&{label:string;target:number;assessmentKey?:SkillKey};
-const m=(label:string,name:string,target:number,unit:SkillMetric['unit'],category:SkillMetric['category']='Other',focus='Skill practice',bothSides=false,assessmentKey?:SkillKey,aliases?:string[]):Milestone=>({label,name,target,unit,category,focus,bothSides,assessmentKey,aliases});
+export type SkillMetric={name:string;unit:'reps'|'sec';bothSides?:boolean;category:ProgramExercise['category'];focus:string;aliases?:string[];quality?:'assisted'|'momentum'|'strict'};
+export type Milestone=SkillMetric&{label:string;target:number;assessmentKey?:SkillKey|StrengthKey|'squat_reps';optional?:boolean};
+const m=(label:string,name:string,target:number,unit:SkillMetric['unit'],category:SkillMetric['category']='Other',focus='Skill practice',bothSides=false,assessmentKey?:Milestone['assessmentKey'],aliases?:string[]):Milestone=>({label,name,target,unit,category,focus,bothSides,assessmentKey,aliases});
+const band=(label:string,name:string,target:number,unit:SkillMetric['unit'],category:SkillMetric['category']='Other',focus='Skill practice'):Milestone=>({...m(label,name,target,unit,category,focus),quality:'assisted'});
+const strict=(spec:Milestone):Milestone=>({...spec,quality:'strict'});
+export type FoundationKey='push_ups'|'pull_ups'|'chin_ups'|'dips'|'squat_reps';
+export const FOUNDATIONS:Record<FoundationKey,{label:string;form:string;stages:Milestone[]}>={
+ push_ups:{label:'Push-up',form:'Straight body, controlled chest lowering to a consistent depth, then full arm extension.',stages:[
+  m('Incline push-up','Incline push-ups',5,'reps','Push','Lower chest'),
+  m('Controlled negative','Negative push-ups',3,'reps','Push','Chest'),
+  strict(m('First clean push-up','Push-ups',1,'reps','Push','Chest',false,'push_ups'))]},
+ pull_ups:{label:'Pull-up',form:'Start from a controlled long-arm hang, pull chin above the bar without swinging, then lower smoothly.',stages:[
+  band('Band-assisted pull-up','Band-assisted pull-ups',3,'reps','Pull','Lats'),
+  m('Top-position hold','Pull-up hold',5,'sec','Pull','Lats'),
+  m('Controlled negative','Negative pull-ups',3,'reps','Pull','Lats'),
+  strict(m('First clean pull-up','Pull-ups',1,'reps','Pull','Lats',false,'pull_ups'))]},
+ chin_ups:{label:'Chin-up',form:'Use an underhand grip, controlled full comfortable range, and no leg drive.',stages:[
+  band('Band-assisted chin-up','Band-assisted chin-ups',3,'reps','Pull','Biceps'),
+  m('Top-position hold','Chin-up hold',5,'sec','Pull','Biceps'),
+  m('Controlled negative','Negative chin-ups',3,'reps','Pull','Biceps'),
+  strict(m('First clean chin-up','Chin-ups',1,'reps','Pull','Biceps',false,'chin_ups'))]},
+ dips:{label:'Dip',form:'Stable shoulders, controlled pain-free depth, then press back to supported straight arms. No bounce.',stages:[
+  m('Supported hold','Dip support hold',5,'sec','Push','Triceps'),
+  band('Band-assisted dip','Band-assisted dips',3,'reps','Push','Triceps'),
+  m('Controlled negative','Negative dips',3,'reps','Push','Triceps'),
+  strict(m('First clean dip','Dips',1,'reps','Push','Triceps',false,'dips'))]},
+ squat_reps:{label:'Squat',form:'Feet stable, knees tracking comfortably, controlled depth and return to standing without losing balance.',stages:[
+  m('Supported squat','Supported squats',5,'reps','Legs','Quads'),
+  m('Paused squat','Pause squats',3,'reps','Legs','Quads'),
+  strict(m('First clean squat','Bodyweight squats',1,'reps','Legs','Quads',false,'squat_reps'))]},
+};
 export const MILESTONES:Record<SkillKey,Milestone[]>={
  l_sit:[
   m('Seated compression','Seated leg lifts',10,'reps','Core','Abdominals'),
   m('Supported tuck','Supported tuck sit',15,'sec','Core','Abdominals'),
+  band('Band-assisted tuck','Band-assisted tuck L-sit',5,'sec','Core','Abdominals'),
+  m('Tuck L-sit','Tuck L-sit',10,'sec','Core','Abdominals'),
   m('One-leg L-sit','One-leg L-sit',10,'sec','Core','Abdominals',true),
+  band('Band-assisted full hold','Band-assisted L-sit',5,'sec','Core','Abdominals'),
   m('Full L-sit','L-sit',15,'sec','Core','Abdominals',false,'l_sit')],
  handstand:[
   m('Wall-facing hold','Wall handstand hold',30,'sec','Push','Shoulders',false,undefined,['Wall-facing handstand hold']),
@@ -22,26 +53,37 @@ export const MILESTONES:Record<SkillKey,Milestone[]>={
   m('High pull','High pull-ups',5,'reps','Pull','Lats',false,undefined,['Chest-to-bar pull-ups','Explosive high pull-ups']),
   m('Straight-bar dip','Straight bar dips',10,'reps','Push','Lower chest'),
   m('Assisted transition','Muscle-up transition drill',5,'reps'),
-  m('Strict bar muscle-up','Muscle-up',1,'reps','Other','Skill practice',false,'muscle_up',['Strict muscle-up','Strict bar muscle-up'])],
+  band('Band-assisted muscle-up','Band-assisted muscle-up',1,'reps'),
+  {...m('Kipping muscle-up (optional)','Kipping muscle-up',1,'reps'),quality:'momentum',optional:true},
+  m('Strict bar muscle-up','Muscle-up',1,'reps','Other','Skill practice',false,'muscle_up',['Strict muscle-up','Strict bar muscle-up','Clean muscle-up'])],
  back_lever:[
   m('Supported tuck','Supported tuck back lever',10,'sec'),
+  band('Band-assisted tuck','Band-assisted tuck back lever',5,'sec'),
+  m('Tuck back lever','Tuck back lever',10,'sec'),
   m('Advanced tuck','Advanced tuck back lever',10,'sec'),
   m('One-leg or straddle','Straddle back lever',8,'sec','Other','Skill practice',false,undefined,['One-leg back lever']),
+  band('Band-assisted full hold','Band-assisted back lever',5,'sec'),
   m('Full back lever','Back lever',5,'sec','Other','Skill practice',false,'back_lever',['Full back lever'])],
  front_lever:[
+  band('Band-assisted tuck','Band-assisted tuck front lever',5,'sec'),
   m('Tuck lever','Tuck front lever hold',15,'sec','Other','Skill practice',false,undefined,['Tuck front lever']),
   m('Advanced tuck','Advanced tuck front lever',10,'sec'),
   m('One-leg or straddle','Straddle front lever',8,'sec','Other','Skill practice',false,undefined,['One-leg front lever']),
+  band('Band-assisted full hold','Band-assisted front lever',5,'sec'),
   m('Full front lever','Front lever',5,'sec','Other','Skill practice',false,'front_lever',['Full front lever'])],
  human_flag:[
   m('Supported vertical flag','Supported vertical flag',10,'sec','Other','Skill practice',true),
+  {...band('Band-assisted tuck flag','Band-assisted tuck human flag',5,'sec'),bothSides:true},
   m('Tuck flag','Tuck human flag',8,'sec','Other','Skill practice',true,undefined,['Tuck flag']),
   m('Straddle flag','Straddle human flag',5,'sec','Other','Skill practice',true,undefined,['Straddle flag']),
+  {...band('Band-assisted full hold','Band-assisted human flag',5,'sec'),bothSides:true},
   m('Full human flag','Human flag',5,'sec','Other','Skill practice',false,'human_flag',['Full human flag'])],
  planche:[
   m('Planche lean','Planche lean',20,'sec'),
+  band('Band-assisted tuck','Band-assisted tuck planche',5,'sec'),
   m('Tuck planche','Tuck planche',10,'sec'),
   m('Advanced tuck or straddle','Straddle planche',8,'sec','Other','Skill practice',false,undefined,['Advanced tuck planche']),
+  band('Band-assisted full hold','Band-assisted planche',5,'sec'),
   m('Full planche','Planche',3,'sec','Other','Skill practice',false,'planche',['Full planche'])],
  handstand_push_up:[
   m('Elevated bike push-ups','Elevated bike push-ups',10,'reps','Push','Shoulders'),
@@ -52,6 +94,7 @@ export const MILESTONES:Record<SkillKey,Milestone[]>={
   m('Archer pull-up','Archer pull-ups',5,'reps','Pull','Lats',true),
   m('Offset assisted pull','Offset assisted pull-ups',5,'reps','Pull','Lats',true),
   m('Assisted one-arm pull-up','Assisted one-arm pull-ups',3,'reps','Pull','Lats',true),
+  {...band('Band-assisted one-arm pull-up','Band-assisted one-arm pull-up',1,'reps','Pull','Lats'),bothSides:true},
   m('Strict one-arm pull-up','One-arm pull-up',1,'reps','Pull','Lats',false,'one_arm_pull_up',['Strict one-arm pull-up'])],
  one_arm_handstand:[
   m('Weight shifts','Handstand weight shifts',10,'sec','Other','Skill practice',true),
@@ -69,7 +112,8 @@ export const SUPPORT_GOALS:Partial<Record<SkillKey,Milestone[]>>={
  one_arm_handstand:[m('Handstand shoulder taps','Handstand shoulder taps',5,'reps','Push','Shoulders',true)],
 };
 const movementKey=(name:string)=>normalizedExercise(name).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
-const specs=[...Object.values(MILESTONES).flat(),...Object.values(SUPPORT_GOALS).flat()];
+for(const stages of Object.values(MILESTONES))for(const stage of stages)if(stage.assessmentKey)stage.quality='strict';
+const specs=[...Object.values(MILESTONES).flat(),...Object.values(SUPPORT_GOALS).flat(),...Object.values(FOUNDATIONS).flatMap(f=>f.stages)];
 const matches=(spec:SkillMetric,name:string)=>[spec.name,...(spec.aliases??[])].some(n=>movementKey(n)===movementKey(name));
 export const skillMetricForMovement=(name:string)=>specs.find(s=>matches(s,name));
 export const SKILL_MOVEMENTS:ProgramExercise[]=Array.from(new Map(specs.flatMap(s=>[s.name,...(s.aliases??[])].map(name=>[movementKey(name),{name,category:s.category,focus:s.focus,target:'',block:'Skill technique'}] as const))).values());
@@ -88,10 +132,10 @@ export function recordedMetric(item:TrainingItem,spec:SkillMetric):number|null{
  }
  // A legacy total is only a best set if the athlete actually recorded one set.
  // Never use a planned count, total across multiple sets, or free-text hold time.
- if(spec.unit==='reps'&&!spec.bothSides&&item.sets===1){const n=repNumber(item.actual_reps);return metricNumber(n)?n:null;}
+ if(spec.unit==='reps'&&!spec.bothSides&&!spec.quality&&item.sets===1){const n=repNumber(item.actual_reps);return metricNumber(n)?n:null;}
  return null;
 }
-export function milestoneEvidence(spec:Milestone,rows:TrainingSession[],assessment?:Values){
+export function milestoneEvidence(spec:Milestone,rows:TrainingSession[],assessment?:Values&{squat_reps?:number|null}){
  let best:number|null=null,date:string|null=null,source:'Training'|'Assessment'|null=null;
  const practice=new Set<string>();
  const a=spec.assessmentKey&&assessment?assessment[spec.assessmentKey]:null;
@@ -106,6 +150,16 @@ export function milestoneEvidence(spec:Milestone,rows:TrainingSession[],assessme
 export function checkpointStatus(key:SkillKey,rows:TrainingSession[],assessment?:Values){
  return MILESTONES[key].map((spec,index)=>({...spec,index,...milestoneEvidence(spec,rows,assessment)}));
 }
+// A documented later stage makes earlier stages unnecessary for recommendation,
+// but does not fabricate a completion record. Momentum practice is never required.
+export function nextCheckpoint<T extends {met:boolean;optional?:boolean}>(stages:T[]):T|undefined{
+ let last=-1;
+ for(let i=0;i<stages.length;i++)if(stages[i].met&&!stages[i].optional)last=i;
+ return stages.slice(last+1).find(s=>!s.met&&!s.optional);
+}
+export function foundationStatus(key:FoundationKey,rows:TrainingSession[],assessment?:Assessment){
+ return FOUNDATIONS[key].stages.map((spec,index)=>({...spec,index,...milestoneEvidence(spec,rows,assessment)}));
+}
 export function withTrainingSkills(assessment:Assessment|undefined,rows:TrainingSession[]):Assessment|undefined{
  if(!assessment)return assessment;
  // Roadmap unlocks may use an actual full skill result; CI still scores assessment only.
@@ -117,9 +171,27 @@ export function withTrainingSkills(assessment:Assessment|undefined,rows:Training
  }
  return v;
 }
+// Retain old template IDs for existing milestones whose position has shifted.
+const previousStages:Partial<Record<SkillKey,string[]>>={
+ l_sit:['Seated leg lifts','Supported tuck sit','One-leg L-sit','L-sit'],
+ muscle_up:['High pull-ups','Straight bar dips','Muscle-up transition drill','Muscle-up'],
+ back_lever:['Supported tuck back lever','Advanced tuck back lever','Straddle back lever','Back lever'],
+ front_lever:['Tuck front lever hold','Advanced tuck front lever','Straddle front lever','Front lever'],
+ human_flag:['Supported vertical flag','Tuck human flag','Straddle human flag','Human flag'],
+ planche:['Planche lean','Tuck planche','Straddle planche','Planche'],
+ one_arm_pull_up:['Archer pull-ups','Offset assisted pull-ups','Assisted one-arm pull-ups','One-arm pull-up']
+};
 export function milestoneWorkout(assessment:Assessment,key:SkillKey,index:number,ci:Values=assessment):ProgramTemplate{
  const s=MILESTONES[key][index];
  const skill=ALL_SKILLS.find(x=>x[0]===key)![1];
- const goal=s.target+' '+s.unit+(s.bothSides?' each side':'');
- return {id:'milestone-'+key+'-'+index,theme:'milestone-'+key+'-'+index,title:skill+' · '+s.label,collection:'Skills Roadmap',level:score(ci).level,source_on:null,weekday:null,published:true,notes:'Log a clean result from practice you can already perform. The milestone is a goal, not a direction to attempt an unsafe progression.',exercises:[{name:s.name,category:s.category,focus:s.focus,target:'Record best '+(s.unit==='sec'?'hold':'set')+' · goal '+goal,block:'Skill milestone'}]};
+ const legacy=previousStages[key]?.indexOf(s.name)??index;
+ const id=legacy<0?movementKey(s.name).replace(/ /g,'-'):String(legacy);
+ return resultWorkout(s,skill,'milestone-'+key+'-'+id,ci);
+}
+export function foundationWorkout(key:FoundationKey,index:number,ci:Values):ProgramTemplate{
+ return resultWorkout(FOUNDATIONS[key].stages[index],FOUNDATIONS[key].label,'foundation-'+key+'-'+index,ci);
+}
+function resultWorkout(s:Milestone,skill:string,id:string,ci:Values):ProgramTemplate{
+ const goal=s.target+' '+(s.unit==='reps'&&s.target===1?'rep':s.unit)+(s.bothSides?' each side':'');
+ return {id,theme:id,title:skill+' · '+s.label,collection:'Skills Roadmap',level:score(ci).level,source_on:null,weekday:null,published:true,notes:(s.quality==='assisted'?'Record the band assistance in exercise details. ':s.quality==='momentum'?'Optional supervised technique practice; this is not a strict rep. ':'')+'Log a controlled result from practice you can already perform. The milestone is a goal, not a direction to attempt an unsafe progression.',exercises:[{name:s.name,category:s.category,focus:s.focus,target:'Record best '+(s.unit==='sec'?'hold':'set')+' · goal '+goal,block:'Skill milestone'}]};
 }
