@@ -125,3 +125,5 @@ The header's three-line menu opens every existing screen directly, without addin
 ### Exercise name consistency
 
 Exercise identities share one normalized key across the library, archived programs, training log, skill milestones, lifetime movement totals and monthly trends. Legacy pike/bike, hammer raise/curl, singular/plural and verified same-movement aliases resolve to one label. Assessment storage keeps the original pike_push_ups field for compatibility while displaying Bike push-ups. Distinct exercise variations and ambiguous alternatives are not combined. Training rows are never dropped or duplicated when names are normalized; historical totals are recomputed from checked actual results and saved entries retain their own IDs and performance data. Hammer curl is classified under Pull / Biceps.
+
+Athlete Essentials places warm-up first: easy general movement, controlled dynamic mobility and low-effort rehearsal of the intended skill before harder work. The suggested 10–15 minutes is a flexible starting example, not a required timer or injury-prevention guarantee. The Home tip rotation includes the new pillar.

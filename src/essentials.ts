@@ -1,6 +1,18 @@
 // General educational guidance for athletes, not personalised medical or diet advice.
 export const ESSENTIALS = [
  {
+  id:'warmup', title:'Warm-up', headline:'Prepare before you perform',
+  why:'A gradual warm-up raises muscle temperature and prepares your body for the movements ahead. Rehearsing an easier version of the skill can improve readiness and control before loading your joints and muscles harder. Warming up helps manage risk; it cannot guarantee injury prevention.',
+  habits:[
+   'Start with 5 minutes of easy movement: brisk walking, gentle cycling or easy rowing. Increase your effort gradually without tiring yourself out.',
+   'Spend a few minutes on controlled, pain-free dynamic mobility. Prepare wrists, elbows and shoulders for upper-body work, and hips, knees and ankles for leg training. Avoid bouncing or forcing stretches.',
+   'Rehearse your planned movements with easy, low-effort sets. Examples: supported wrist rocks and scapular push-ups before planche or handstand work; supported scapular pulls or band-assisted pull-ups before levers and muscle-ups; easy squats before harder leg work.',
+   'Allow roughly 10–15 minutes as a starting example, longer if needed. Begin harder skills only when you feel ready and in control. Stop or regress painful movements; do not attempt max holds or reps while cold.'
+  ],
+  tip:'Warm up before every strength or skill session. Start easy, prepare your joints and rehearse the movement before loading it harder.',
+  source:{label:'Sports Medicine · General and specific warm-ups',url:'https://link.springer.com/article/10.1007/s40279-021-01490-1'}
+ },
+ {
   id:'recovery', title:'Recovery', headline:'Adapt between sessions',
   why:'Strength and skill improve when training is balanced with time to recover. Repeated hard sessions without enough rest can compromise form and performance.',
   habits:[
