@@ -398,6 +398,10 @@ Actual distance (m)|المسافة الفعلية (م)
 Other actual details (optional)|تفاصيل فعلية أخرى (اختياري)
 Custom exercise name|اسم التمرين المخصص
 Choose movement|اختر الحركة
+Search all exercises by name or skill|ابحث في كل التمارين بالاسم أو المهارة
+matching exercises|تمارين مطابقة
+No matching exercises. Try another name or choose a custom movement.|لا توجد تمارين مطابقة. جرب اسماً آخر أو اختر تمريناً مخصصاً.
+Skills Roadmap exercise · record your best set or hold after adding it.|تمرين من خارطة المهارات · سجل أفضل مجموعة أو ثبات بعد إضافته.
 Choose a movement to fill its category, focus and matching-level target. Review the target for this session; a movement without a matching-level target remains blank.|اختر حركة لتعبئة الفئة والعضلة الأساسية والهدف المناسب للمستوى. راجع هدف الجلسة؛ تبقى الحركة دون هدف مناسب فارغة.
 Check exercise done to count|حدد التمرين مكتملاً لاحتسابه
 Mark all done as performed|تحديد الجميع كمكتمل حسب الأداء
@@ -1129,8 +1133,8 @@ Object.assign(AR,{
  '. strength and skill qualification gates also apply.':'، وتُطبق أيضاً شروط التأهل للقوة والمهارات.',
  '. timed holds are not counted.':'، ولا تُحتسب مدد الثبات.',
  '. skill benchmarks are app coaching targets, not validated individual prerequisites. milestones use self-reported training results; ci is calculated from assessments only. this is general training guidance, not an individualized medical or coaching assessment.':'، معايير المهارات أهداف تدريبية مقترحة وليست شروطاً فردية معتمدة. تعتمد الأهداف على نتائج التدريب المسجلة ذاتياً؛ ويحسب المؤشر من التقييمات فقط. هذه إرشادات عامة لا تقييم طبي أو تدريبي فردي.',
- 'and recorded full-skill results. suggested benchmarks — not a guarantee of readiness.':'ونتائج المهارة الكاملة المسجلة. معايير مقترحة وليست ضماناً للجاهزية.',
- 'clean maximum reps or hold time, from your assessment on':'أقصى تكرارات صحيحة أو مدة ثبات من تقييمك بتاريخ',
+ 'and recorded training sets or holds. suggested benchmarks — not a guarantee of readiness.':'والمجموعات أو فترات الثبات المسجلة. معايير مقترحة وليست ضماناً للجاهزية.',
+ 'best clean reps or hold time, from your assessment on':'أفضل تكرارات صحيحة أو مدة ثبات من تقييمك بتاريخ',
  'this is optional and not tracked by the baseline test.':'هذا اختياري ولا يتابعه التقييم الأولي.',
  'any comfortable added load may be recorded; the illustrative benchmark counts sets at or above +':'يمكن تسجيل أي وزن إضافي مريح؛ يحتسب المعيار التوضيحي المجموعات عند أو فوق +',
  'for your last recorded weight, the example added load is about':'بناءً على آخر وزن مسجل، فإن الوزن الإضافي في المثال نحو',

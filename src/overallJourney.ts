@@ -1,6 +1,6 @@
 import {ALL_SKILLS,blankValues,nextSkill} from './scoring.ts';
 import type {Assessment,SkillKey} from './scoring.ts';
-import {MILESTONES,milestoneEvidence,checkpointStatus} from './skillMilestones.ts';
+import {MILESTONES,milestoneEvidence,checkpointStatus,withTrainingSkills} from './skillMilestones.ts';
 import type {TrainingSession} from './training.ts';
 
 // An illustrative cross-skill journey, not hard prerequisites between tracks.
@@ -18,7 +18,7 @@ const goalText=(target:number,unit:'sec'|'reps')=>target+' '+(unit==='reps'&&tar
 
 export function overallJourney(assessment:Assessment|undefined,rows:TrainingSession[]){
  const frog=milestoneEvidence(MILESTONES.planche[0],rows,assessment);
- const values=assessment?{...assessment}:blankValues();
+ const values=withTrainingSkills(assessment,rows)??blankValues();
  const nodes:JourneyNode[]=[{id:'frog',skill:'planche',label:'Frog hold',goal:goalText(MILESTONES.planche[0].target,'sec'),best:frog.best,met:frog.met,status:frog.met?'achieved':'unrecorded'}];
  for(const key of OVERALL_SKILL_ORDER){
   const spec=MILESTONES[key].at(-1)!;

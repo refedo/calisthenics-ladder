@@ -69,7 +69,7 @@ const regression:Partial<Record<keyof Values,ProgramExercise>>={
  push_ups:{name:'Incline push-ups',category:'Push',focus:'Lower chest',target:'2 × 5 reps',block:'Foundation'},
  pull_ups:{name:'Band-assisted pull-ups',category:'Pull',focus:'Lats',target:'2 × 5 reps',block:'Foundation'},
  chin_ups:{name:'Band-assisted chin-ups',category:'Pull',focus:'Biceps',target:'2 × 5 reps',block:'Foundation'},
- dips:{name:'Assisted chest dips',category:'Push',focus:'Lower chest',target:'2 × 5 reps',block:'Foundation'},
+ dips:{name:'Band-assisted dips',category:'Push',focus:'Triceps',target:'2 × 5 reps',block:'Foundation'},
  pike_push_ups:{name:'Incline push-ups',category:'Push',focus:'Lower chest',target:'2 × 5 reps',block:'Foundation'},
  handstand:{name:'Wall handstand hold',category:'Push',focus:'Shoulders',target:'3 × 5 sec',block:'Foundation'},
  l_sit:{name:'Supported tuck sit',category:'Core',focus:'Abdominals',target:'3 × 5 sec',block:'Foundation'},
