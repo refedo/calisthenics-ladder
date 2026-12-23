@@ -127,3 +127,22 @@ The header's three-line menu opens every existing screen directly, without addin
 Exercise identities share one normalized key across the library, archived programs, training log, skill milestones, lifetime movement totals and monthly trends. Legacy pike/bike, hammer raise/curl, singular/plural and verified same-movement aliases resolve to one label. Assessment storage keeps the original pike_push_ups field for compatibility while displaying Bike push-ups. Distinct exercise variations and ambiguous alternatives are not combined. Training rows are never dropped or duplicated when names are normalized; historical totals are recomputed from checked actual results and saved entries retain their own IDs and performance data. Hammer curl is classified under Pull / Biceps.
 
 Athlete Essentials places warm-up first: easy general movement, controlled dynamic mobility and low-effort rehearsal of the intended skill before harder work. The suggested 10–15 minutes is a flexible starting example, not a required timer or injury-prevention guarantee. The Home tip rotation includes the new pillar.
+
+## English / Arabic and social sign-in
+
+The language selector is available on the authentication, onboarding and signed-in screens. English remains the default; Arabic uses the browser-persisted preference, Arabic display text, RTL layout and Gregorian dates. Canonical movement names/IDs, program levels, numeric results, database rows and scoring rules are unchanged. Searches accept Arabic exercise/category names as well as English. User-supplied names, custom movements, historical notes and imported program content remain in their original language. Untranslated strings fall back to English.
+
+Google, Apple and Facebook (Meta) use Supabase Auth's supported OAuth provider IDs. The sign-in and registration screens share the same social flow. The app checks the public Auth settings endpoint and only enables providers reported as configured. It uses the existing Auth session and profile/onboarding flow; no database migration or new frontend secret is required.
+
+### Activate the providers (one-time administrative setup)
+
+1. In the project's Supabase **Authentication → URL Configuration**, set the Site URL to the production HTTPS origin; add the exact production and any explicitly trusted preview/local origins used for testing to Redirect URLs.
+2. In the corresponding provider's developer portal, register Calisthenics Ladder and set its authorized OAuth callback/return URL to the callback shown in Supabase (normally `https://<project-ref>.supabase.co/auth/v1/callback`).
+3. In Supabase **Authentication → Sign In / Providers**, enable and configure each provider using its own client ID and server-side credential. Do not place OAuth secrets, Apple signing keys, or Supabase service-role keys in GitHub, Vite environment variables, or frontend code. Refer to the current provider-specific setup guides:
+   - Google: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
+   - Facebook: https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook
+   - Apple: https://supabase.com/docs/guides/auth/social-sign-in/auth-apple
+4. Complete any provider-required app verification/review and Apple domain/service-ID configuration. Keep Apple OAuth credentials renewed according to Apple's requirements.
+5. Verify each enabled provider in a fresh private window on the deployed domain: first sign-up should create a profile and open onboarding; returning sign-in should load the same profile. Also test cancellation, existing email sign-in, password recovery, and language persistence. Supabase's verified-email identity linking rules govern whether a social login matches an existing account; Apple's private relay address may be a different identity. Do not automatically merge athletes by name or unverified email.
+
+For real OAuth end-to-end testing, the provider applications and credentials must already be configured in Supabase. The buttons remain disabled until the server reports availability.
