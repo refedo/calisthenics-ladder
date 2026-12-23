@@ -10,10 +10,10 @@ import {SkillJourney} from './SkillJourney';
 import {FoundationLadder} from './FoundationLadder';
 import {normalizedExercise} from './training';
 
-type Props={current:Assessment|undefined;testCurrent?:Assessment;currentCI?:Assessment;chosen:SkillKey|null;setChosen:(key:SkillKey|null)=>void;log:TrainingLog;weightKg?:number;onAssess:()=>void;onTrain:(template:ProgramTemplate)=>void;onEssentials:()=>void};
+type Props={current:Assessment|undefined;testCurrent?:Assessment;currentCI?:Assessment;chosen:SkillKey|null;focusSelectedOnOpen?:boolean;setChosen:(key:SkillKey|null)=>void;log:TrainingLog;weightKg?:number;onAssess:()=>void;onTrain:(template:ProgramTemplate)=>void;onEssentials:()=>void};
 const art:Record<SkillKey,string>={l_sit:'l-sit',handstand:'handstand',muscle_up:'muscle-up',back_lever:'back-lever',front_lever:'front-lever',human_flag:'human-flag',planche:'planche',handstand_push_up:'handstand-push-up',one_arm_pull_up:'one-arm-pull-up',one_arm_handstand:'one-arm-handstand'};
-export function SkillsRoadmap({current,testCurrent,currentCI,chosen,setChosen,log,weightKg,onAssess,onTrain,onEssentials}:Props){
- useEffect(()=>{window.scrollTo(0,0)},[]);
+export function SkillsRoadmap({current,testCurrent,currentCI,chosen,focusSelectedOnOpen,setChosen,log,weightKg,onAssess,onTrain,onEssentials}:Props){
+ useEffect(()=>{if(focusSelectedOnOpen&&current)document.getElementById('selected-skill-panel')?.scrollIntoView({block:'start'});else window.scrollTo(0,0)},[]);
  if(!current)return <><FoundationLadder assessment={testCurrent} log={log} onTrain={onTrain}/><section className="panel skills-empty"><h2>Skills Roadmap</h2><img src="/images/front-lever.webp" alt="Athlete holding a front lever"/><h3>Start with your baseline</h3><p>Log your maximum clean reps and skill holds so your roadmap can identify the strength gaps and suggest your next skill.</p><button className="primary compact" onClick={onAssess}>Log assessment</button></section></>;
  const recommendation=recommendedPlan(current);
  const selected=chosen??recommendation?.key??'l_sit';

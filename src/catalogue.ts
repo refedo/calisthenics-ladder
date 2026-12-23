@@ -24,7 +24,7 @@ const BY_FOCUS:[TrainingCategory,string,string[]][]=[
  ['Core','Lower back',['Superman hold','Superman raises','Bird dog','Arch hold','Arch rocks','Reverse hyperextensions','Prone swimmers','Back bridge','Cobra raises']],
  ['Other','Warm-up',['Jumping jacks','Arm circles','Leg swings','Inchworms','Wrist circles']],
  ['Other','Mobility',["World's greatest stretch",'Cat-cow','Shoulder dislocates','Deep squat hold','Pancake stretch']],
- ['Other','Skill practice',['Handstand practice','Front lever practice','Back lever practice','Planche lean','Muscle-up','Muscle-up transition drill','Tuck front lever hold','Supported tuck back lever','Supported vertical flag','Wall balance drills','Handstand weight shifts','Fingertip-assisted handstand','One-arm handstand','Handstand']],
+ ['Other','Skill practice',['Handstand practice','Front lever practice','Back lever practice','Planche lean','Muscle-up','Muscle-up transition drill','Tuck front lever hold','Supported tuck back lever','Supported vertical flag','Wall balance drills','Handstand weight shifts','Fingertip-assisted handstand','One-arm handstand hold','Handstand']],
  ['Other','Conditioning',['Burpees','Mountain climbers','High knees','Bear crawl','Skater jumps']]
 ];
 const base:ProgramExercise[]=BY_FOCUS.flatMap(([category,focus,names])=>names.map(name=>({name,category,focus,target:'',block:''})));
