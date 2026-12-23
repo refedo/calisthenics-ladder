@@ -21,10 +21,13 @@ test('Arabic components render localized content while retaining canonical selec
   assert.match(render(AthleteEssentials,{onTrain:()=>{}}),/الإحماء/);
   const social=render(SocialSignIn,{disabled:false,onError:()=>{},onBusy:()=>{}});
   assert.match(social,/المتابعة باستخدام Google/);
-  assert.match(social,/المتابعة باستخدام Apple/);
-  assert.match(social,/المتابعة باستخدام Facebook/);
+  assert.doesNotMatch(social,/Apple/);
+  assert.doesNotMatch(social,/Facebook/);
   assert.match(social,/disabled=""/);
   setLanguage('en');
+  const socialEn=render(SocialSignIn,{disabled:false,onError:()=>{},onBusy:()=>{}});
+  assert.match(socialEn,/Continue with Google/);
+  assert.doesNotMatch(socialEn,/Continue with Apple|Continue with Facebook/);
   assert.match(render(Onboarding,onboarding),/Find your starting point/);
   assert.match(render(MovementPicker,movement),/value="pull-up" selected="">Pull-ups/);
  }finally{await server.close()}
