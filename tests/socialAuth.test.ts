@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {enabledSocialProviders,newProfileName,hasOAuthCallbackError,SOCIAL_PROVIDERS} from '../src/socialAuth.ts';
 test('only actually enabled supported providers are offered',()=>{
- assert.deepEqual(SOCIAL_PROVIDERS.map(p=>p.id),['google','apple','facebook']);
- assert.deepEqual(enabledSocialProviders({external:{google:true,apple:false,facebook:true,github:true}}),['google','facebook']);
+ assert.deepEqual(SOCIAL_PROVIDERS.map(p=>p.id),['google']);
+ assert.deepEqual(enabledSocialProviders({external:{google:true,apple:false,facebook:true,github:true}}),['google']);
+ assert.deepEqual(enabledSocialProviders({external:{google:false,apple:true,facebook:true}}),[]);
  for(const invalid of [null,{},false,{external:null},{external:{google:'true',apple:1}}])assert.deepEqual(enabledSocialProviders(invalid),[]);
 });
 test('social profile creation uses bounded name metadata, not email or authorization fields',()=>{
