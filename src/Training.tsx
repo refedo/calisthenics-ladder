@@ -6,7 +6,7 @@ import type {TrainingItem,TrainingCategory} from './training';
 import {score} from './scoring';
 import {estimateCalories} from './calories';
 import type {Assessment} from './scoring';
-import {addProgramItems,archivedProgramsForDate,programItems,exerciseLibrary,exercisesFor,DEMO_PROGRAMS} from './programs';
+import {addProgramItems,archivedProgramsForDate,programItems,exerciseLibrary,exercisesFor,DEMO_PROGRAMS,canonicalProgram} from './programs';
 import type {ProgramSelection,ProgramTemplate,ProgramExercise} from './programs';
 
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('en',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
@@ -36,7 +36,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
     if(!supabase||!userId)return;
     const {data,error}=await supabase.from('program_templates').select('id,theme,title,collection,level,source_on,weekday,notes,exercises,published').eq('published',true);
     if(error)throw error;
-    if(active)setArchives((data??[]) as ProgramTemplate[]);
+    if(active)setArchives(((data??[]) as ProgramTemplate[]).map(canonicalProgram));
    }catch(e){if(active)setArchiveError(message(e));}
   }
   void loadArchives();return()=>{active=false;};
@@ -133,7 +133,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
      </div>})}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>setTrainingDone(i,true)))}>Mark all done as performed</button>}
-     <form ref={editorRef} className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem=classifyMovement({...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.name===name.trim()?existing.done:false,category,focus,sets:sets===''?null:Number(sets),target:target.trim(),block:block.trim(),planned_reps:category==='Aerobic'?null:plannedRepCount(target,block),actual_reps:category==='Aerobic'?null:actualReps===''?null:repNumber(Number(actualReps)),actual_distance_m:category==='Aerobic'&&actualDistance!==''?distanceNumber(Number(actualDistance)):null,skill_result:existing&&normalizedExercise(existing.name)===normalizedExercise(name.trim())?existing.skill_result??null:null});if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
+     <form ref={editorRef} className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem=classifyMovement({...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing&&normalizedExercise(existing.name)===normalizedExercise(name.trim())?existing.done:false,category,focus,sets:sets===''?null:Number(sets),target:target.trim(),block:block.trim(),planned_reps:category==='Aerobic'?null:plannedRepCount(target,block),actual_reps:category==='Aerobic'?null:actualReps===''?null:repNumber(Number(actualReps)),actual_distance_m:category==='Aerobic'&&actualDistance!==''?distanceNumber(Number(actualDistance)):null,skill_result:existing&&normalizedExercise(existing.name)===normalizedExercise(name.trim())?existing.skill_result??null:null});if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
       <h3>{editing?'Edit exercise':'Add exercise'}</h3>
       <div className="training-form-pair"><label>Category<select value={category} disabled={!canEdit} onChange={e=>{changeFilter(e.target.value as TrainingCategory,FOCUSES[e.target.value as TrainingCategory][0]);}}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={focus} disabled={!canEdit} onChange={e=>changeFilter(category,e.target.value)}>{FOCUSES[category].map(f=><option key={f}>{f}</option>)}</select></label></div>
       <MovementPicker key={(editing??"add")+pickerKey} name={name} library={exercisesFor(library,category,focus)} disabled={!canEdit||(!editing&&items.length>=50)} onSelect={pick} onCustom={v=>{setName(v);if(!v){setTarget('');setBlock('');}}}/>

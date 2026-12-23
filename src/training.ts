@@ -1,3 +1,4 @@
+import {exerciseKey,canonicalExerciseName} from './exerciseNames.ts';
 export const CATEGORIES=['Push','Pull','Legs','Core','Aerobic','Other'] as const;
 export type TrainingCategory=typeof CATEGORIES[number];
 export const FOCUSES:Record<TrainingCategory,readonly string[]>={
@@ -73,7 +74,13 @@ export function aerobicName(name:string):string|null{
  return null;
 }
 export function classifyMovement<T extends {name:string;category?:TrainingCategory;focus?:string}>(item:T):T{
- return aerobicName(item.name)?{...item,category:'Aerobic',focus:'Endurance'}:item;
+ const aerobic=aerobicName(item.name);
+ if(aerobic)return {...item,name:aerobic,category:'Aerobic',focus:'Endurance'};
+ const name=canonicalExerciseName(item.name);
+ if(exerciseKey(name)==='hammer curl')return {...item,name,category:'Pull',focus:'Biceps'};
+ if(exerciseKey(name)==='leg raise')return {...item,name,category:'Core',focus:'Abdominals'};
+ if(/^(?:elevated )?bike push-up$/.test(exerciseKey(name)))return {...item,name,category:'Push',focus:'Shoulders'};
+ return name===item.name?item:{...item,name};
 }
 export const distanceNumber=(n:unknown):number|null=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1000000&&Number.isInteger(n)?n:null;
 export function plannedDistance(target?:string,block?:string):number|null{
@@ -93,7 +100,7 @@ export function setTrainingDone(i:TrainingItem,done:boolean):TrainingItem{
 }
 export function normalizedExercise(name:string){
  const aerobic=aerobicName(name);if(aerobic)return aerobic.toLowerCase();
- return name.trim().toLowerCase().replace(/\b(push|pull|chin|sit|muscle)[ -]?ups?\b/g,'$1-up').replace(/\bdips\b/g,'dip').replace(/\s+/g,' ');
+ return exerciseKey(name);
 }
 export const REP_FAMILIES=['Push-up variants','Pull-up variants','Chin-up variants','Dip variants'] as const;
 function repFamily(name:string,category?:TrainingCategory){
@@ -124,8 +131,9 @@ export function repetitionSummary(rows:TrainingSession[]){
   total+=reps;
   const category=categories.find(c=>c.name===item.category);if(category){category.reps+=reps;const focus=category.focus.find(f=>f.name===item.focus)??category.focus[0];focus.reps+=reps;}else uncategorizedReps+=reps;
   const family=families.find(f=>f.name===repFamily(item.name,item.category));if(family)family.reps+=reps;
-  const key=(item.category??'Uncategorized')+'|'+normalizedExercise(item.name);
+  const key=normalizedExercise(item.name);
   const x=exercises.get(key)??{name:item.name,category:item.category??'Uncategorized',reps:0};
+  if(x.category!==(item.category??'Uncategorized'))x.category='Multiple categories';
   x.reps+=reps;exercises.set(key,x);
  }
  return {total,unrecorded,uncategorizedReps,families,categories,aerobic:[...aerobic.values()].sort((a,b)=>a.name.localeCompare(b.name)),exercises:[...exercises.values()].sort((a,b)=>b.reps-a.reps||a.name.localeCompare(b.name))};
@@ -152,8 +160,9 @@ export function trainingCoverage(rows:TrainingSession[],end:string,days=28){
  const neglected=trainingDays>=3&&max>=2?primary.filter(c=>c.days===0||c.days*2<max).map(c=>c.category):[];
  const exercises=new Map<string,{name:string;category:string;days:Set<string>;entries:number;sets:number;knownSets:number;latest:string;details:string}>();
  for(const r of [...recent].sort((a,b)=>a.trained_on.localeCompare(b.trained_on)))for(const i of r.items)if(i.done){
-  const key=(i.category??'Uncategorized')+'|'+i.name.trim().toLowerCase();
+  const key=normalizedExercise(i.name);
   const x=exercises.get(key)??{name:i.name,category:i.category??'Uncategorized',days:new Set<string>(),entries:0,sets:0,knownSets:0,latest:r.trained_on,details:i.details};
+  if(x.category!==(i.category??'Uncategorized'))x.category='Multiple categories';
   x.days.add(r.trained_on);x.entries++;if(i.sets!=null){x.sets+=i.sets;x.knownSets++;}
   x.latest=r.trained_on;x.details=i.details;exercises.set(key,x);
  }

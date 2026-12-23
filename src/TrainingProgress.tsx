@@ -18,7 +18,7 @@ export function TrainingProgress({log,weightKg}:{log:TrainingLog;weightKg?:numbe
  if(log.loading)return <section className="panel">Loading your training progress…</section>;
  if(log.loadError)return <section className="panel notice error">Training progress unavailable: {log.loadError} <button className="link" onClick={log.retry}>Retry</button></section>;
  const calories=log.rows.reduce((n,r)=>n+estimateCalories(r.items,weightKg),0),summary=repetitionSummary(log.rows),monthly=monthlyTraining(log.rows);
- const points=monthly.map(m=>({month:m.month,reps:metric==='total'?m.total:metric.startsWith('exercise:')?m.exercises.find(e=>'exercise:'+e.category+'|'+normalizedExercise(e.name)===metric)?.reps??0:metric.startsWith('family:')?m.families.find(f=>f.name===metric.slice(7))?.reps??0:m.categories.find(c=>c.name===metric)?.reps??0}));
+ const points=monthly.map(m=>({month:m.month,reps:metric==='total'?m.total:metric.startsWith('exercise:')?m.exercises.find(e=>'exercise:'+normalizedExercise(e.name)===metric)?.reps??0:metric.startsWith('family:')?m.families.find(f=>f.name===metric.slice(7))?.reps??0:m.categories.find(c=>c.name===metric)?.reps??0}));
  const max=Math.max(1,...points.map(p=>p.reps));
  return <>
  <section className="panel rep-tracker">
@@ -32,9 +32,10 @@ export function TrainingProgress({log,weightKg}:{log:TrainingLog;weightKg?:numbe
   {summary.exercises.length>0?<div className="table-scroll"><table><thead><tr><th>Exercise</th><th>Category</th><th>Reps</th></tr></thead><tbody>{summary.exercises.map(e=><tr key={e.category+'|'+e.name}><td>{e.name}</td><td>{e.category}</td><td>{e.reps.toLocaleString()}</td></tr>)}</tbody></table></div>:<p>No confirmed repetitions yet.</p>}
  </section>
  <section className="panel">
-  <div className="section-head"><h3>Monthly training volume</h3><select aria-label="Training volume metric" value={metric} onChange={e=>setMetric(e.target.value)}><option value="total">All reps</option>{summary.categories.map(c=><option key={c.name}>{c.name}</option>)}{summary.families.map(f=><option key={f.name} value={'family:'+f.name}>{f.name}</option>)}<optgroup label="Individual movements">{summary.exercises.map(e=><option key={e.category+'|'+normalizedExercise(e.name)} value={'exercise:'+e.category+'|'+normalizedExercise(e.name)}>{e.name} · {e.category}</option>)}</optgroup></select></div>
+  <div className="section-head"><h3>Monthly training volume</h3><select aria-label="Training volume metric" value={metric} onChange={e=>setMetric(e.target.value)}><option value="total">All reps</option>{summary.categories.map(c=><option key={c.name}>{c.name}</option>)}{summary.families.map(f=><option key={f.name} value={'family:'+f.name}>{f.name}</option>)}<optgroup label="Individual movements">{summary.exercises.map(e=><option key={normalizedExercise(e.name)} value={'exercise:'+normalizedExercise(e.name)}>{e.name} · {e.category}</option>)}</optgroup></select></div>
   {points.length?<div className="trend-bars">{points.map(p=><div className="trend-col" key={p.month}><small>{p.reps.toLocaleString()}</small><div className="trend-track"><i style={{height:100*p.reps/max+'%'}}/></div><small>{new Date(p.month+'-01T12:00:00Z').toLocaleDateString('en',{month:'short',year:'2-digit',timeZone:'UTC'})}</small></div>)}</div>:<p>No training logs yet.</p>}
   <p className="small muted">Sum of confirmed repetitions logged in each month. Assessment scores are not added to these totals.</p>
  </section>
  </>;
 }
+
