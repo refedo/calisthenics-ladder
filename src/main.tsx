@@ -23,14 +23,14 @@ import {withTrainingSkills,FOUNDATIONS,foundationStatus} from './skillMilestones
 import type {FoundationKey} from './skillMilestones';
 import {Programs} from './Programs';
 import {Onboarding,NextTarget} from './Onboarding';
-import type {OnboardingSubmission} from './onboarding';
+import type {OnboardingSubmission} from './onboarding.ts';
 import type {ProgramSelection} from './programs';
 import './style.css';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const formatDate=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
 const monthLabel=(s:string)=>new Date(s.slice(0,7)+'-01T12:00:00').toLocaleDateString('en',{month:'short',year:'2-digit'});
 const signed=(v:number)=>v>0?'+ '+v:String(v);
-const profileFields="display_name,share_leaderboard,onboarding_completed_at,calisthenics_started_on,needs_training_program,expected_level";
+const profileFields="display_name,share_leaderboard,onboarding_completed_at,calisthenics_started_on,needs_training_program,expected_level,date_of_birth";
 type BoardRow={display_name:string;score:number;level:string;tested_on:string;improvement:number|null};
 const demoAssessments:Assessment[]=[
   {tested_on:'2026-09-05',push_ups:24,pull_ups:5,chin_ups:4,dips:8,diamond_push_ups:14,pike_push_ups:8,handstand:5,muscle_up:0,front_lever:0,back_lever:0,l_sit:8,human_flag:0,planche:0},
@@ -96,14 +96,14 @@ function App(){
  async function saveOnboarding(input:OnboardingSubmission){
   if(!supabase||!session)throw Error('Sign in first.');
   const {tested_on,...values}=input.assessment;
-  const {error}=await supabase.rpc('complete_onboarding',{p_weight:input.weight_kg,p_started_on:input.calisthenics_started_on,p_needs_program:input.needs_training_program,p_expected_level:input.expected_level,p_share:input.share_leaderboard,p_tested_on:tested_on,p_values:values});
+  const {error}=await supabase.rpc('complete_onboarding_with_birth_date',{p_date_of_birth:input.date_of_birth,p_weight:input.weight_kg,p_started_on:input.calisthenics_started_on,p_needs_program:input.needs_training_program,p_expected_level:input.expected_level,p_share:input.share_leaderboard,p_tested_on:tested_on,p_values:values});
   if(error)throw error;
  }
  if(loading)return <div className="loading">Loading the ladder…</div>;
  if(recovery&&session)return <main className="reset"><Brand/><h2>Choose a new password</h2><form onSubmit={async e=>{e.preventDefault();const r=await supabase!.auth.updateUser({password:newPassword});if(r.error)setError(r.error.message);else{setRecovery(false);setError('');}}}><label>New password<input type="password" required minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label><button className="primary">Update password</button></form>{error&&<p role="alert">{error}</p>}</main>;
  if(!session&&!demo)return <Auth onDemo={beginDemo}/>;
  if(session&&!demo&&(!profile||loadedUserId!==session.user.id))return <main className="reset"><Brand/><p>{error||'Loading your athlete profile…'}</p>{error&&<button className="primary" onClick={()=>load(session)}>Retry</button>}<button className="link" onClick={signOut}>Sign out</button></main>;
- if(session&&!demo&&profile&&!profile.onboarding_completed_at&&!assessments.length)return <Onboarding key={session.user.id} name={profile.display_name} date={today()} measurement={[...measurements].reverse().find(x=>x.weight_kg!=null)} shareLeaderboard={profile.share_leaderboard} save={saveOnboarding} onExit={signOut} onFinish={program=>{goto(program?'Programs':'Dashboard');void load(session);}}/>;
+ if(session&&!demo&&profile&&!profile.onboarding_completed_at&&!assessments.length)return <Onboarding key={session.user.id} name={profile.display_name} date={today()} dateOfBirth={profile.date_of_birth} measurement={[...measurements].reverse().find(x=>x.weight_kg!=null)} shareLeaderboard={profile.share_leaderboard} save={saveOnboarding} onExit={signOut} onFinish={program=>{goto(program?'Programs':'Dashboard');void load(session);}}/>;
  const weightKg=[...measurements].sort((x,y)=>x.measured_on.localeCompare(y.measured_on)).reverse().find(x=>x.weight_kg!=null)?.weight_kg??undefined;
  return <div className="app" data-section={tabOf(page).label.toLowerCase()}><aside><Brand/><nav>{TABS.map(t=><button key={t.label} className={tabOf(page)===t?'active':''} aria-current={tabOf(page)===t?'page':undefined} onClick={()=>goto(t.page)}><span className="nav-icon" aria-hidden="true">{t.page==='Profile'?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21v-2.4a7.5 7.5 0 0 1 15 0V21"/></svg>:t.icon}</span>{t.label}</button>)}</nav><div className="side-bottom"><div className="avatar">{(profile?.display_name??'A').slice(0,1).toUpperCase()}</div><div><strong>{profile?.display_name??'Athlete'}</strong><small>{demo?'Demo mode':'Your account'}</small></div></div></aside><main className="content"><header><div><div className="eyebrow">CALISTHENICS LADDER</div><h1>{titleOf(page)}</h1></div><div className="header-actions"><QuickMenu page={page} onNavigate={goto} onSignOut={()=>void signOut()}/></div></header>{demo&&<div className="demo-banner">DEMO MODE · Sample data and local storage only — real accounts require Supabase.</div>}{error&&<div className="notice error" role="alert">{error} <button className="link" onClick={()=>session&&load(session)}>Retry</button></div>}{!profile&&!demo?<p>Loading your athlete profile…</p>:<>
  {tabOf(page).sections.length>0&&<div className="tabs section-tabs">{tabOf(page).sections.map(([p,label])=><button key={p} className={page===p?'active':''} onClick={()=>goto(p)}>{label}</button>)}</div>}

@@ -2,7 +2,7 @@ import {LEVELS,MIN,STRENGTH,SKILLS,ADVANCED_SKILLS,ALL_SKILLS,EXTRA_BENCHMARKS,s
 import type {Assessment,Values,BenchmarkKey} from './scoring.ts';
 
 export type Level=typeof LEVELS[number];
-export type OnboardingProfile={calisthenics_started_on:string|null;needs_training_program:boolean;expected_level:Level};
+export type OnboardingProfile={date_of_birth:string|null;calisthenics_started_on:string|null;needs_training_program:boolean;expected_level:Level};
 export type OnboardingSubmission=OnboardingProfile&{weight_kg:number;share_leaderboard:boolean;assessment:Assessment};
 export type AssessmentInputs=Partial<Record<keyof Values|BenchmarkKey,string>>;
 export function nextLevel(a:Values){

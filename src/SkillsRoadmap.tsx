@@ -1,7 +1,7 @@
 import {useEffect} from 'react';
 import {ROADMAP,score} from './scoring';
 import type {Assessment,SkillKey} from './scoring';
-import {nextLevel} from './onboarding';
+import {nextLevel} from './onboarding.ts';
 import {recommendedPlan,skillPlan,roadmapWorkout} from './skillRoadmap';
 import type {ProgramTemplate} from './programs';
 import type {TrainingLog} from './useTrainingLog';

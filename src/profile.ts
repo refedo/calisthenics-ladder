@@ -1,20 +1,21 @@
 import {LEVELS,BODY,deriveBodyNumbers} from './scoring.ts';
 import type {BodyKey,Measurement} from './scoring.ts';
 import type {Level} from './onboarding.ts';
+import {parseBirthDate} from './age.ts';
 
 export type Profile={
  display_name:string;share_leaderboard:boolean;onboarding_completed_at?:string|null;
- calisthenics_started_on?:string|null;needs_training_program?:boolean|null;expected_level?:Level|null;
+ date_of_birth?:string|null;calisthenics_started_on?:string|null;needs_training_program?:boolean|null;expected_level?:Level|null;
 };
 export type ProfileSettings={
- display_name:string;share_leaderboard:boolean;calisthenics_started_on:string|null;
+ display_name:string;share_leaderboard:boolean;date_of_birth:string|null;calisthenics_started_on:string|null;
  needs_training_program:boolean|null;expected_level:Level|null;
 };
 export type ProfileForm={
- name:string;share:boolean;started:string;program:''|'yes'|'no';expected:Level|'';
+ name:string;share:boolean;birthDate:string;started:string;program:''|'yes'|'no';expected:Level|'';
 };
 export function profileForm(p:Profile):ProfileForm{
- return {name:p.display_name,share:p.share_leaderboard,started:p.calisthenics_started_on??'',
+ return {name:p.display_name,share:p.share_leaderboard,birthDate:p.date_of_birth??'',started:p.calisthenics_started_on??'',
   program:p.needs_training_program==null?'':p.needs_training_program?'yes':'no',expected:p.expected_level??''};
 }
 export function parseProfileSettings(form:ProfileForm,today:string,demo=false):ProfileSettings{
@@ -28,7 +29,7 @@ export function parseProfileSettings(form:ProfileForm,today:string,demo=false):P
  }
  if(form.program!==''&&form.program!=='yes'&&form.program!=='no')throw Error('Choose a valid program preference.');
  if(form.expected&&!LEVELS.includes(form.expected))throw Error('Choose a valid target level.');
- return {display_name:name,share_leaderboard:demo?false:form.share,
+ return {display_name:name,share_leaderboard:demo?false:form.share,date_of_birth:parseBirthDate(form.birthDate,today),
   calisthenics_started_on:form.started||null,needs_training_program:form.program===''?null:form.program==='yes',
   expected_level:form.expected||null};
 }
