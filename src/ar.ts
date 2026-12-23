@@ -2,6 +2,15 @@
 // Arabic display translations only; never change persisted values.
 const phrases = `
 Home|الرئيسية
+What's New|آخر التحديثات
+Current version|الإصدار الحالي
+Released|صدر في
+Release history|سجل الإصدارات
+Latest|الأحدث
+New|جديد
+Improved|تحسين
+Fixed|إصلاح
+Developed by|تطوير
 Train|التمرين
 Ranks|الترتيب
 Log|السجل
