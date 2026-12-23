@@ -18,6 +18,7 @@ test('Arabic components render localized content while retaining canonical selec
   const movement={name:'Pull-ups',library:[{name:'Pull-ups',category:'Pull',focus:'Lats',target:'10 reps',block:''}],onSelect:()=>{},onCustom:()=>{}};
   setLanguage('ar');
   assert.match(render(WhatsNew,{}),/سجل الإصدارات/);
+  assert.match(render(WhatsNew,{}),/سجل متجدد للتحديثات/);
   assert.match(render(AppCredit,{}),/فريق كاليسثينكس بالكنافة/);
   assert.ok(render(WhatsNew,{}).includes('v'+APP_VERSION));
   assert.match(render(Onboarding,onboarding),/value="Beginner">مبتدئ/);
