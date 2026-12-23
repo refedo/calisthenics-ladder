@@ -33,7 +33,7 @@ await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub'
 const aerobic=[{id:'r',name:'Running',details:'',done:true,category:'Aerobic',focus:'Endurance',actual_distance_m:5000}];
 await save(A,'2025-01-03',aerobic);
 assert.deepEqual((await db.query("select items from public.training_sessions where trained_on='2025-01-03'")).rows[0].items,aerobic);
-const skillItems=[{id:'skill1',name:'Tuck front lever hold',details:'',done:true,category:'Other',focus:'Skill practice',skill_result:{unit:'sec',value:15,other_side:null}},{id:'skill2',name:'Archer pull-ups',details:'',done:true,category:'Pull',focus:'Lats',skill_result:{unit:'reps',value:6,other_side:5}}];
+const skillItems=[{id:'skill1',name:'Tuck front lever hold',details:'',done:true,category:'Other',focus:'Skill practice',skill_result:{unit:'sec',value:15,other_side:null}},{id:'skill2',name:'Archer pull-ups',details:'',done:true,category:'Pull',focus:'Lats',skill_result:{unit:'reps',value:6,other_side:5}},{id:'weighted',name:'Weighted pull-ups',details:'',done:true,category:'Pull',focus:'Lats',skill_result:{unit:'reps',value:5,load_kg:8,body_weight_kg:80}}];
 await save(A,'2025-01-04',skillItems);
 assert.deepEqual((await db.query("select items from public.training_sessions where trained_on='2025-01-04'")).rows[0].items,skillItems);
 await db.exec(`select set_config('request.jwt.claim.sub','${B}',false);`);

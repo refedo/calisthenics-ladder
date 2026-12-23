@@ -36,11 +36,21 @@ const synonyms:Record<string,string>={
  'full planche':'planche',
  'full l-sit':'l-sit',
  'tuck front lever':'tuck front lever hold',
+ 'band-assisted tuck front lever hold':'band-assisted tuck front lever',
+ 'band-assisted full front lever':'band-assisted front lever',
+ 'band-assisted full back lever':'band-assisted back lever',
+ 'band-assisted full planche':'band-assisted planche',
+ 'band-assisted full l-sit':'band-assisted l-sit',
+ 'clean muscle-up':'muscle-up',
+ 'muscle-up with kipping':'kipping muscle-up',
+ 'muscle-up kipping':'kipping muscle-up',
  'tuck flag':'tuck human flag',
  'straddle flag':'straddle human flag',
 };
 export function exerciseKey(name:string){
- const key=baseKey(name).replace(/\bpike\b/g,'bike');
+ const key=baseKey(name).replace(/\bpike\b/g,'bike')
+  .replace(/^banded (.+)$/,'band-assisted $1')
+  .replace(/^(.+) with (?:a )?bands?$/,'band-assisted $1');
  return Object.prototype.hasOwnProperty.call(synonyms,key)?synonyms[key]:key;
 }
 // Produce one stable label for known rep movements. Preserve skill/hold names,

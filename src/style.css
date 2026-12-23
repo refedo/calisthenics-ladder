@@ -403,3 +403,71 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .essentials-routine p{margin-top:6px}
 @media(max-width:1050px){.essentials-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.essentials-tip{flex-wrap:wrap;align-items:flex-start;gap:10px}.essentials-tip-copy{flex-basis:calc(100% - 52px)}.essentials-tip-link{margin-left:52px}.essentials-intro{align-items:flex-start;flex-direction:column}.essentials-routine>div{grid-template-columns:1fr}}
+
+/* Foundation ladder and progression philosophy. */
+.foundation-ladder .section-head{align-items:flex-start}
+.foundation-ladder .section-head p{margin:4px 0 0}
+.foundation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.foundation-track{min-width:0;background:#151c16;border:1px solid var(--line);border-radius:9px;padding:12px}
+.foundation-track summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:42px}
+.foundation-track summary::-webkit-details-marker{display:none}
+.foundation-track summary::after{content:'+';color:var(--accent);font-size:18px}
+.foundation-track[open] summary::after{content:'−'}
+.foundation-track summary div{flex:1;min-width:0}
+.foundation-track summary strong,.foundation-track summary small{display:block}
+.foundation-track summary small{color:var(--muted);margin-top:3px}
+.foundation-track summary>span{font-size:12px}
+.foundation-track summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.foundation-track .skill-checkpoints{margin:0}
+.foundation-track .skill-checkpoints li:last-child{border-bottom:0}
+.roadmap-principles{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#263522;border-color:#465e37}
+.roadmap-principles p{margin:4px 0 0}
+.roadmap-principles button{flex:none}
+@media(max-width:620px){.foundation-grid{grid-template-columns:1fr}.roadmap-principles{align-items:flex-start;flex-direction:column}}
+.essential-icon.consistency,.essential-icon.form,.essential-icon.injury{color:var(--accent)}
+.essential-icon.technique{color:#a8d8e4;background:#223a40;border-color:#45606a}
+.tempo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.tempo-grid>div{background:#151c16;border:1px solid var(--line);border-radius:9px;padding:14px}
+.tempo-grid h2{color:var(--accent);font-variant-numeric:tabular-nums}
+.tempo-grid small{color:var(--muted)}
+.tempo-phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}
+.tempo-phases span{font-size:11px;background:#2a3b24;border-radius:5px;padding:6px 2px;text-align:center;color:#dbe9c9}
+.tempo-phases b{font-size:14px;color:var(--accent)}
+.tempo-guide>p:last-child{margin-bottom:0}
+@media(max-width:620px){.tempo-grid{grid-template-columns:1fr}}
+
+/* Serpentine skill journey; original dark Ladder styling and accessible DOM order. */
+.skill-journey .section-head{align-items:flex-start;margin-bottom:20px}
+.skill-journey .section-head p{margin:4px 0 0}
+.journey-board{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 24px}
+.journey-node{grid-row:var(--journey-row3);grid-column:var(--journey-col3);position:relative;min-width:0;display:flex;flex-direction:column;gap:6px}
+.journey-time{font-size:11px;font-weight:750;color:var(--accent);min-height:17px;margin-left:2px}
+.journey-card-content{flex:1;min-height:112px;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:start;gap:6px 9px;padding:13px 11px;background:#172018;border:1px solid #41513a;border-radius:10px;position:relative}
+.journey-card-content:focus-within,.journey-node.next .journey-card-content{border-color:var(--accent);background:#2a3d23}
+.journey-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid #698351;color:var(--accent);font-size:13px;font-weight:800}
+.journey-node.complete .journey-dot{background:var(--accent);color:#12170b}
+.journey-stage{padding:0;text-align:left;background:none;border:0;color:var(--text);min-width:0;cursor:pointer}
+.journey-stage strong,.journey-card-content strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.journey-stage small,.journey-card-content small{display:block;font-size:11px;line-height:1.35;color:var(--muted);margin-top:5px}
+.journey-kind{grid-column:2;font-size:10px;color:#a8c0a0;line-height:1.25}
+.journey-node.assisted .journey-card-content{border-style:dashed}
+.journey-node.mastery .journey-card-content{border-color:#a88d58;background:#302b20}
+.journey-node.mastery .journey-dot,.journey-node.mastery .journey-time{color:#e4c78a;border-color:#a88d58}
+.journey-node::after{content:'';position:absolute;z-index:0;pointer-events:none;border-color:#6c8657}
+.journey-node.edge-desktop-right::after{top:68%;left:100%;width:24px;border-top:2px solid #6c8657}
+.journey-node.edge-desktop-left::after{top:68%;right:100%;width:24px;border-top:2px solid #6c8657}
+.journey-node.edge-desktop-down::after{top:100%;left:50%;height:22px;border-left:2px solid #6c8657}
+.journey-footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.journey-footer p{font-size:12px;margin:0 0 8px}.journey-footer p:last-child{margin-bottom:0}
+.journey-footer a{color:var(--accent);text-underline-offset:2px}
+.tracked-checkpoints li{scroll-margin:20vh}
+@media(max-width:850px){
+ .journey-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+ .journey-node{grid-row:var(--journey-row2);grid-column:var(--journey-col2)}
+ .journey-node::after{border:0!important;top:auto!important;left:auto!important;right:auto!important;width:0!important;height:0!important}
+ .journey-node.edge-mobile-right::after{top:68%!important;left:100%!important;width:16px!important;border-top:2px solid #6c8657!important}
+ .journey-node.edge-mobile-left::after{top:68%!important;right:100%!important;width:16px!important;border-top:2px solid #6c8657!important}
+ .journey-node.edge-mobile-down::after{top:100%!important;left:50%!important;height:18px!important;border-left:2px solid #6c8657!important}
+}
+@media(max-width:420px){.journey-card-content{grid-template-columns:minmax(0,1fr);padding:10px;min-height:126px}.journey-kind{grid-column:1}.journey-dot{width:25px;height:25px}.journey-time{font-size:10px}}
+@media(max-width:325px){.journey-board{grid-template-columns:1fr}.journey-node{grid-row:auto;grid-column:auto}.journey-node::after{display:none}}

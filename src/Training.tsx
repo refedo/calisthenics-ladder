@@ -80,7 +80,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
  }
  return <>
   <div className="training-summary">
-   <div><h2>Training check-in</h2><p>Log your workout, tick off each exercise and watch your calendar light up.</p></div>
+   <div><h2>Training check-in</h2><p>Log your workout honestly. Prioritize clean reps, steady holds and consistency over higher numbers.</p></div>
    <div className="program-card-actions"><button className="secondary compact" disabled={busy} onClick={onPrograms}>Choose program</button><button className="secondary compact" disabled={busy} onClick={()=>choose(today)}>Today</button></div>
   </div>
   {loadError&&<div role="alert" className="notice error">Training log unavailable: {loadError} <button className="link" onClick={log.retry}>Retry</button></div>}
@@ -103,7 +103,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
    <section className="panel training-session" ref={sessionRef}>
     <div className="section-head"><div><div className="eyebrow">{date===today?'TODAY':'SELECTED SESSION'}</div><h3>{dateLabel(date)}</h3></div><span className={'tag '+(status==='completed'?'green':'')}>{status==='completed'?'✓ Completed':status==='partial'?'In progress':'Not logged'}</span></div>
     {loading?<p>Loading sessions…</p>:<>
-     {selection&&<div className="notice"><strong>{selection.template.title} · {selection.template.level}</strong><p>Add the planned checklist to {dateLabel(date)}. Existing items will be kept and planned targets will not be counted as actual results.</p><div className="program-card-actions"><button className="primary compact" disabled={!canEdit} onClick={async()=>{try{const next=addProgramItems(items,selection.template);if(next.length===items.length){setError('This template is already in the session.');onClearSelection();return;}if(await persist(next))onClearSelection();}catch(e){setError(message(e));}}}>Add workout</button><button className="link" disabled={busy} onClick={onClearSelection}>Cancel</button></div></div>}
+     {selection&&<div className="notice"><strong>{selection.template.title} · {selection.template.level}</strong><p>Add the planned checklist to {dateLabel(date)}. Existing items will be kept and planned targets will not be counted as actual results.</p>{selection.template.notes&&<p className="small">{selection.template.notes}</p>}<div className="program-card-actions"><button className="primary compact" disabled={!canEdit} onClick={async()=>{try{const next=addProgramItems(items,selection.template);if(next.length===items.length){setError('This template is already in the session.');onClearSelection();return;}if(await persist(next))onClearSelection();}catch(e){setError(message(e));}}}>Add workout</button><button className="link" disabled={busy} onClick={onClearSelection}>Cancel</button></div></div>}
      {!selection&&matches.length>0&&<div className="archive-session">
       {isPreview?<><div className="eyebrow">ARCHIVED WORKOUT</div>
        {matches.length>1?<label>Choose workout<select value={activeArchive?.id} disabled={!canEdit} onChange={e=>{setArchiveChoice(e.target.value);clearEditor();}}>{matches.map(t=><option key={t.id} value={t.id}>{t.title} · {t.level}</option>)}</select></label>:<h3>{activeArchive?.title} · {activeArchive?.level}</h3>}
@@ -114,7 +114,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
        {attachableArchives.map(t=><div className="archive-add" key={t.id}><span>{t.title} · {t.level}</span><button className="secondary compact" disabled={!canEdit} onClick={async()=>{try{await persist(addProgramItems(stored,t));}catch(e){setError(message(e));}}}>Add workout</button></div>)}
       </>}
      </div>}
-     {items.length>0&&<p className="small muted">Checking done records your entered reps, or the exact planned total if you performed it as written. Tap the actual reps or distance to change the result. Only confirmed results count. For skill exercises, log your best clean set or hold separately to update Skills Roadmap.</p>}
+     {items.length>0&&<p className="small muted">Checking done records your entered reps, or the exact planned total if you performed it as written. If form breaks down, enter only the clean reps you completed. Tap the actual reps or distance to change the result. For skill exercises, log your best clean set or hold separately to update Skills Roadmap.</p>}
      <div className="training-progress"><div><strong>{done} / {items.length}</strong> exercises done <span>{items.length?Math.round(done/items.length*100):0}%</span></div><div className="bar"><i style={{width:(items.length?done/items.length*100:0)+'%'}}/></div></div>
      {stored.length>0&&<p className="small"><strong>{dayReps.total.toLocaleString()} recorded reps</strong> in this session{dayCalories>0&&<> · <strong>≈ {dayCalories.toLocaleString()} kcal</strong> burned (estimate)</>}</p>}
      {status==='completed'&&<div className="session-success" role="status">✓ Session accomplished!</div>}
@@ -129,7 +129,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
         {item.category==='Aerobic'?(distanceNumber(item.actual_distance_m)!==null?item.actual_distance_m!.toLocaleString()+' m actual':!item.done&&plannedDistance(item.target,item.block)!==null?plannedDistance(item.target,item.block)!.toLocaleString()+' m planned · enter actual':'Enter actual distance'):(repNumber(item.actual_reps)!==null?item.actual_reps+' actual reps':!item.done&&itemPlannedReps(item)!=null?itemPlannedReps(item)+' reps planned · enter actual':'Enter actual reps')} <span aria-hidden="true">✎</span>
        </button>}
       </div>}
-      {skillMetric&&<SkillResultEditor key={item.id+'-'+item.name} item={item} spec={skillMetric} disabled={!canEdit} onSave={result=>persist(items.map(x=>x.id===item.id?{...x,skill_result:result,done:result!==null?true:x.done}:x))}/>}
+      {skillMetric&&<SkillResultEditor key={item.id+'-'+item.name} item={item} spec={skillMetric} weightKg={weightKg} disabled={!canEdit} onSave={result=>persist(items.map(x=>x.id===item.id?{...x,skill_result:result,done:result!==null?true:x.done}:x))}/>}
      </div>})}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>setTrainingDone(i,true)))}>Mark all done as performed</button>}
@@ -140,7 +140,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
      <label>Actual sets (optional)<input type="number" min="1" max="100" step="1" value={sets} placeholder="e.g. 3" disabled={!canEdit} onChange={e=>setSets(e.target.value)}/></label>
      <label>Planned target<input maxLength={300} value={target} disabled={!canEdit} onChange={e=>setTarget(e.target.value)} placeholder="Sets, reps, hold, distance"/></label><label>Block / circuit<input maxLength={100} value={block} disabled={!canEdit} onChange={e=>setBlock(e.target.value)}/></label>
      {category==='Aerobic'?<><label>Actual distance (m)<input type="number" min="0" max="1000000" step="1" value={actualDistance} disabled={!canEdit} onChange={e=>setActualDistance(e.target.value)}/></label></>:<label>Actual total reps (optional)<input type="number" min="0" max="100000" step="1" value={actualReps} placeholder="Total reps across all sets" disabled={!canEdit} onChange={e=>setActualReps(e.target.value)}/></label>}
-     <label>Other actual details (optional)<input value={details} maxLength={100} placeholder="e.g. 10 seconds, +5 kg" disabled={!canEdit||(!editing&&items.length>=50)} onChange={e=>setDetails(e.target.value)}/></label>
+     <label>Other actual details (optional)<input value={details} maxLength={100} placeholder="e.g. 10-sec hold, light band, 3-3-3 tempo" disabled={!canEdit||(!editing&&items.length>=50)} onChange={e=>setDetails(e.target.value)}/></label>
       <div className="training-editor-actions"><button className="primary compact" disabled={!canEdit||!name.trim()||(!editing&&items.length>=50)}>{editing?'Save changes':'+ Add exercise'}</button>{editing&&<button type="button" className="secondary compact" disabled={!canEdit} onClick={clearEditor}>Cancel</button>}</div>
      </form>
      {items.length===50&&<p className="small">Maximum 50 exercises per session.</p>}

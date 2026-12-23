@@ -9,7 +9,7 @@ export const FOCUSES:Record<TrainingCategory,readonly string[]>={
  Aerobic:['Endurance'],
  Other:['General','Skill practice','Mobility','Warm-up','Conditioning']
 };
-export type SkillResult={unit:'reps'|'sec';value:number;other_side?:number|null};
+export type SkillResult={unit:'reps'|'sec';value:number;other_side?:number|null;load_kg?:number|null;body_weight_kg?:number|null};
 export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null;actual_distance_m?:number|null;skill_result?:SkillResult|null};
 export type TrainingSession={trained_on:string;items:TrainingItem[]};
 
