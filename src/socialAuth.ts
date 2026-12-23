@@ -1,7 +1,5 @@
 export const SOCIAL_PROVIDERS=[
  {id:'google',label:'Continue with Google',mark:'G'},
- {id:'apple',label:'Continue with Apple',mark:'A'},
- {id:'facebook',label:'Continue with Facebook',mark:'f'},
 ] as const;
 export type SocialProvider=typeof SOCIAL_PROVIDERS[number]['id'];
 
