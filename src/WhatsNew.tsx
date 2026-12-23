@@ -1,4 +1,4 @@
-import {tr,dateLocale,useLanguage} from './i18n';
+import {tr,dateLocale,useLanguage,getLanguage} from './i18n';
 import manifest from './releases.json';
 
 export const APP_VERSION=manifest.releases[0].version;
@@ -15,7 +15,8 @@ export function AppCredit({onUpdates}:{onUpdates?:()=>void}){
 }
 
 export function WhatsNew(){
- const locale=useLanguage();
+ useLanguage();
+ const locale=getLanguage();
  return <div className="release-page">
   <section className="panel release-hero" aria-labelledby="current-release">
    <div><div className="eyebrow">{tr('Current version')}</div><h2 id="current-release"><bdi dir="ltr">v{APP_VERSION}</bdi></h2><p>{tr('Released')} <time dateTime={manifest.releases[0].date}>{releaseDate(manifest.releases[0].date)}</time></p></div>
