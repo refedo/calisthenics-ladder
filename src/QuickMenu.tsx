@@ -5,7 +5,7 @@ const groups:{label:string;pages:[Page,string][]}[]=[
  {label:'Training',pages:[['Training','Training log'],['Programs','Programs'],['Exercises','Exercise library']]},
  {label:'Progress',pages:[['Progress','Training progress'],['Tests','Tests & body'],['Leaderboard','Leaderboard']]},
 ];
-export function QuickMenu({page,onNavigate}:{page:Page;onNavigate:(p:Page)=>void}){
+export function QuickMenu({page,onNavigate,onSignOut}:{page:Page;onNavigate:(p:Page)=>void;onSignOut:()=>void}){
  const [open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
   if(!open)return;
@@ -21,6 +21,7 @@ export function QuickMenu({page,onNavigate}:{page:Page;onNavigate:(p:Page)=>void
   </button>
   {open&&<div className="quick-navigation" id="quick-navigation" role="navigation" aria-label="Quick navigation">
    {groups.map(g=><section key={g.label}><small>{g.label}</small>{g.pages.map(([p,label])=><button key={p} className={p===page?'active':''} aria-current={p===page?'page':undefined} onClick={()=>{setOpen(false);onNavigate(p)}}>{label}{p===page&&<span aria-hidden="true">✓</span>}</button>)}</section>)}
+   <section><small>Account</small><button className={page==='Profile'?'active':''} aria-current={page==='Profile'?'page':undefined} onClick={()=>{setOpen(false);onNavigate('Profile')}}>Profile{page==='Profile'&&<span aria-hidden="true">✓</span>}</button><button className="menu-signout" onClick={()=>{setOpen(false);onSignOut()}}>Sign out <span aria-hidden="true">↪</span></button></section>
   </div>}
  </div>;
 }
