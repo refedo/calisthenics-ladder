@@ -577,3 +577,7 @@ button.overall-node:hover{border-color:var(--accent)}
 [dir="rtl"] .journey-board{direction:ltr}
 [dir="rtl"] .journey-board .journey-node{direction:rtl}
 [dir="rtl"] input:not([type]),[dir="rtl"] input[type=text],[dir="rtl"] textarea{unicode-bidi:plaintext}
+
+.movement-picker{min-width:0;display:grid;gap:8px}.movement-picker select{width:100%}.movement-picker input[type=search]{width:100%;min-height:44px}.program-editor .fields>.movement-picker{grid-column:1/-1}
+
+.movement-results{display:grid;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#141914}.movement-results button{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 12px;text-align:start;color:var(--text)}.movement-results button:last-child{border-bottom:0;color:var(--accent)}.movement-results button:hover,.movement-results button:focus-visible{background:#283523;color:var(--accent)}.movement-results small{color:var(--muted)}

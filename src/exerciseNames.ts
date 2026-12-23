@@ -68,6 +68,8 @@ const exactLabels:Record<string,string>={
  'strict one-arm pull-up':'Strict one-arm pull-up','strict muscle-up':'Strict muscle-up',
  'strict bar muscle-up':'Strict bar muscle-up','l-sit':'L-sit',
  'one-arm handstand hold':'One-arm handstand hold',
+ 'muscle-up transition drill':'Muscle-up transition drill',
+ 'band-assisted one-arm pull-up':'Band-assisted one-arm pull-up',
 };
 export function canonicalExerciseName(name:string):string{
  const key=exerciseKey(name);

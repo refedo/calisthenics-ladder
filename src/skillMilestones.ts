@@ -1,4 +1,4 @@
-import {ALL_SKILLS,score} from './scoring.ts';
+import {ALL_SKILLS,ROADMAP,STRENGTH,score} from './scoring.ts';
 import type {SkillKey,StrengthKey,Assessment,Values} from './scoring.ts';
 import {normalizedExercise,repNumber} from './training.ts';
 import type {TrainingSession,TrainingItem,SkillResult} from './training.ts';
@@ -127,10 +127,47 @@ export const SUPPORT_GOALS:Partial<Record<SkillKey,Milestone[]>>={
 };
 const movementKey=(name:string)=>normalizedExercise(name).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
 for(const stages of Object.values(MILESTONES))for(const stage of stages)if(stage.assessmentKey)stage.quality='strict';
-const specs=[...Object.values(MILESTONES).flat(),...Object.values(SUPPORT_GOALS).flat(),...Object.values(FOUNDATIONS).flatMap(f=>f.stages)];
+// Roadmap strength prerequisites also accept explicitly recorded clean best sets.
+// These affect recommendations only; assessment values and CI remain unchanged.
+export const ROADMAP_STRENGTH=[
+ ...(['push_ups','pull_ups','chin_ups','dips'] as const).map(key=>FOUNDATIONS[key].stages.at(-1)!),
+ strict(m('Bike push-ups','Bike push-ups',1,'reps','Push','Shoulders',false,'pike_push_ups',['Pike push-ups']))
+];
+const specs=[...Object.values(MILESTONES).flat(),...Object.values(SUPPORT_GOALS).flat(),...Object.values(FOUNDATIONS).flatMap(f=>f.stages),...ROADMAP_STRENGTH];
 const matches=(spec:SkillMetric,name:string)=>[spec.name,...(spec.aliases??[])].some(n=>movementKey(n)===movementKey(name));
 export const skillMetricForMovement=(name:string)=>specs.find(s=>matches(s,name));
-export const SKILL_MOVEMENTS:ProgramExercise[]=Array.from(new Map(specs.flatMap(s=>[s.name,...(s.aliases??[])].map(name=>[movementKey(name),{name,category:s.category,focus:s.focus,target:'',block:'Skill technique'}] as const))).values());
+// Prefer roadmap names when an alias normalizes to the same movement. Preserve
+// alternative variants with separate identities (e.g. one-leg and straddle).
+const skillMovements=new Map<string,ProgramExercise>();
+for(const nameOf of [(s:SkillMetric)=>[s.name],(s:SkillMetric)=>s.aliases??[]]){
+ for(const s of specs)for(const name of nameOf(s)){
+  const key=movementKey(name);
+  if(!skillMovements.has(key))skillMovements.set(key,{name,category:s.category,focus:s.focus,target:'',block:'Skill technique'});
+ }
+}
+export const SKILL_MOVEMENTS=[...skillMovements.values()];
+// Search by a roadmap label, skill track, prerequisite, or historical spelling.
+const searchTermsByMovement=new Map<string,Set<string>>();
+function indexTerms(name:string,terms:string[]){
+ const key=movementKey(name),all=searchTermsByMovement.get(key)??new Set<string>();
+ terms.forEach(term=>all.add(term));searchTermsByMovement.set(key,all);
+}
+function indexSpec(spec:Milestone,labels:string[]){
+ const names=[spec.name,...(spec.aliases??[])];
+ for(const name of names)indexTerms(name,['Skills Roadmap',...labels,spec.label,...names]);
+}
+for(const [key,label] of ALL_SKILLS){
+ for(const spec of [...MILESTONES[key],...(SUPPORT_GOALS[key]??[])])indexSpec(spec,[label]);
+ for(const goal of ROADMAP.find(r=>r.key===key)!.goals){
+  const definition=[...STRENGTH,...ALL_SKILLS].find(s=>s[0]===goal.key)!;
+  indexTerms(definition[1],[label]);
+  // Include easier foundation variations linked to that strength target.
+  if(goal.key in FOUNDATIONS)for(const stage of FOUNDATIONS[goal.key as FoundationKey].stages)indexSpec(stage,[label]);
+ }
+}
+for(const track of Object.values(FOUNDATIONS))for(const spec of track.stages)indexSpec(spec,[track.label]);
+for(const spec of ROADMAP_STRENGTH)indexSpec(spec,[]);
+export const skillMovementSearchTerms=(name:string)=>[...(searchTermsByMovement.get(movementKey(name))??[])];
 const loadNumber=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=1000;
 const metricNumber=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=1000;
 export function validSkillResult(result:unknown):result is SkillResult{
@@ -185,8 +222,13 @@ export function foundationStatus(key:FoundationKey,rows:TrainingSession[],assess
 }
 export function withTrainingSkills(assessment:Assessment|undefined,rows:TrainingSession[]):Assessment|undefined{
  if(!assessment)return assessment;
- // Roadmap unlocks may use an actual full skill result; CI still scores assessment only.
+ // Only roadmap readiness/unlocks use actual best sets and holds; CI still scores assessment only.
  const v={...assessment};
+ for(const spec of ROADMAP_STRENGTH){
+  const key=spec.assessmentKey as StrengthKey;
+  const {best}=milestoneEvidence(spec,rows,assessment);
+  if(best!==null)v[key]=best;
+ }
  for(const [key] of ALL_SKILLS){
   const full=MILESTONES[key].at(-1)!;
   const {best}=milestoneEvidence(full,rows,assessment);

@@ -20,7 +20,7 @@ test('a beginner gets regressions and an achievable foundation rather than advan
  assert.equal(p.key,'l_sit');
  assert.equal(p.phase,'Build strength');
  assert.equal(p.met,0);
- assert.ok(p.exercises.every(e=>e.name.includes('Assisted')||e.name.includes('Incline')));
+ assert.ok(p.exercises.every(e=>/assisted|incline/i.test(e.name)));
  assert.deepEqual(goalRows(v,'muscle_up').map(g=>g.gap),[10,12,8]);
 });
 test('front lever becomes the next recommendation after L-sit, handstand and back lever are unlocked',()=>{

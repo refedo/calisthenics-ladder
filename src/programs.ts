@@ -1,6 +1,7 @@
 import {correctedProgramText} from './exerciseNames.ts';
 import {LEVELS} from './scoring.ts';
 import {CATALOGUE} from './catalogue.ts';
+import {skillMetricForMovement} from './skillMilestones.ts';
 import {CATEGORIES,FOCUSES,plannedRepCount,classifyMovement,normalizedExercise} from './training.ts';
 import type {TrainingCategory,TrainingItem} from './training.ts';
 export type ProgramLevel=typeof LEVELS[number];
@@ -50,7 +51,8 @@ export function exerciseLibrary(rows:ProgramTemplate[],level?:ProgramLevel){
  for(const t of [...rows].sort((a,b)=>Number(b.level===level)-Number(a.level===level)||(b.source_on??'').localeCompare(a.source_on??'')||a.id.localeCompare(b.id))){
   for(const raw of t.exercises){
    const e=classifyMovement(raw),key=normalizedExercise(e.name);
-   if(!items.has(key))items.set(key,{...e,...(level&&t.level!==level?{target:'',block:''}:{})});
+   const metric=skillMetricForMovement(e.name);
+   if(!items.has(key))items.set(key,{...e,...(metric?{category:metric.category,focus:metric.focus}:{}),...(level&&t.level!==level?{target:'',block:''}:{})});
   }
  }
  // Programs win over the built-in catalogue, so their targets and focus are kept.

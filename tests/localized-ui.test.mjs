@@ -18,6 +18,7 @@ test('Arabic components render localized content while retaining canonical selec
   setLanguage('ar');
   assert.match(render(Onboarding,onboarding),/value="Beginner">مبتدئ/);
   assert.match(render(MovementPicker,movement),/value="pull-up" selected="">العقلة/);
+  assert.match(render(MovementPicker,movement),/ابحث في كل التمارين بالاسم أو المهارة/);
   assert.match(render(AthleteEssentials,{onTrain:()=>{}}),/الإحماء/);
   const social=render(SocialSignIn,{disabled:false,onError:()=>{},onBusy:()=>{}});
   assert.match(social,/المتابعة باستخدام Google/);
@@ -30,5 +31,6 @@ test('Arabic components render localized content while retaining canonical selec
   assert.doesNotMatch(socialEn,/Continue with Apple|Continue with Facebook/);
   assert.match(render(Onboarding,onboarding),/Find your starting point/);
   assert.match(render(MovementPicker,movement),/value="pull-up" selected="">Pull-ups/);
+  assert.match(render(MovementPicker,movement),/Search all exercises by name or skill/);
  }finally{await server.close()}
 });
