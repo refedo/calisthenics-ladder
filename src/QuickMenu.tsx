@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {Page} from './nav';
 const groups:{label:string;pages:[Page,string][]}[]=[
- {label:'Overview',pages:[['Dashboard','Home'],['Roadmap','Skills Roadmap'],['Assessment','Skills & strength assessment']]},
+ {label:'Overview',pages:[['Dashboard','Home'],['Essentials','Athlete Essentials'],['Roadmap','Skills Roadmap'],['Assessment','Skills & strength assessment']]},
  {label:'Training',pages:[['Training','Training log'],['Programs','Programs'],['Exercises','Exercise library']]},
  {label:'Progress',pages:[['Progress','Training progress'],['Tests','Tests & body'],['Leaderboard','Leaderboard']]},
 ];

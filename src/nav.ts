@@ -1,4 +1,4 @@
-export type Page='Dashboard'|'Training'|'Programs'|'Exercises'|'Assessment'|'Progress'|'Tests'|'Roadmap'|'Leaderboard';
+export type Page='Dashboard'|'Essentials'|'Training'|'Programs'|'Exercises'|'Assessment'|'Progress'|'Tests'|'Roadmap'|'Leaderboard';
 export type Tab={label:string;icon:string;page:Page;sections:[Page,string][]};
 export const TABS:Tab[]=[
  {label:'Home',icon:'⌂',page:'Dashboard',sections:[]},
@@ -8,8 +8,8 @@ export const TABS:Tab[]=[
 ];
 export function tabOf(page:Page):Tab{
  // The assessment form has no section of its own; it is opened from Progress.
- const owner:Page=page==='Assessment'?'Progress':page;
+ const owner:Page=page==='Assessment'?'Progress':page==='Essentials'?'Dashboard':page;
  return TABS.find(t=>t.page===owner||t.sections.some(([p])=>p===owner))!;
 }
-export const titleOf=(page:Page)=>page==='Assessment'?'Assessment':tabOf(page).label;
+export const titleOf=(page:Page)=>page==='Assessment'?'Assessment':page==='Essentials'?'Athlete Essentials':tabOf(page).label;
 
