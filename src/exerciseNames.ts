@@ -29,7 +29,14 @@ const synonyms:Record<string,string>={
  'toes-to-bar':'toes to bar',
  'freestanding handstand':'handstand',
  'freestanding handstand push-up':'handstand push-up',
- 'freestanding one-arm handstand':'one-arm handstand',
+ 'one-arm handstand':'one-arm handstand hold',
+ 'assisted one-arm handstand':'assisted one-arm handstand hold',
+ 'freestanding one-arm handstand':'one-arm handstand hold',
+ 'freestanding one-arm handstand hold':'one-arm handstand hold',
+ 'one hand handstand':'one-arm handstand hold',
+ 'one-hand handstand':'one-arm handstand hold',
+ 'one hand handstand hold':'one-arm handstand hold',
+ 'one-hand handstand hold':'one-arm handstand hold',
  'full front lever':'front lever',
  'full back lever':'back lever',
  'full human flag':'human flag',
@@ -60,6 +67,7 @@ const exactLabels:Record<string,string>={
  'muscle-up':'Muscle-up','one-arm pull-up':'One-arm pull-up','handstand push-up':'Handstand push-up',
  'strict one-arm pull-up':'Strict one-arm pull-up','strict muscle-up':'Strict muscle-up',
  'strict bar muscle-up':'Strict bar muscle-up','l-sit':'L-sit',
+ 'one-arm handstand hold':'One-arm handstand hold',
 };
 export function canonicalExerciseName(name:string):string{
  const key=exerciseKey(name);

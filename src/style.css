@@ -471,3 +471,21 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 }
 @media(max-width:420px){.journey-card-content{grid-template-columns:minmax(0,1fr);padding:10px;min-height:126px}.journey-kind{grid-column:1}.journey-dot{width:25px;height:25px}.journey-time{font-size:10px}}
 @media(max-width:325px){.journey-board{grid-template-columns:1fr}.journey-node{grid-row:auto;grid-column:auto}.journey-node::after{display:none}}
+
+/* Cross-skill Home journey: shares the detailed roadmap's responsive path. */
+.overall-journey{margin-top:16px}
+.overall-journey .section-head{margin-bottom:14px}
+.overall-journey-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 10px}
+.overall-journey-summary>div{border-left:2px solid #61794b;padding:3px 10px;min-width:0}
+.overall-journey-summary small,.overall-journey-summary strong{display:block;overflow-wrap:anywhere}
+.overall-journey-summary small{color:var(--muted);font-size:11px;margin-bottom:3px}
+.overall-journey-summary strong{font-size:14px;line-height:1.35}
+.overall-progress{margin-bottom:20px}
+.overall-node{width:100%;color:var(--text);text-align:left;min-height:106px}
+button.overall-node:hover{border-color:var(--accent)}
+.overall-node-label{min-width:0}
+.overall-node-status{display:block;margin-top:8px;font-size:11px;line-height:1.35;color:var(--muted)}
+.overall-node-status.gain{color:var(--accent)}
+.overall-journey .journey-node.mastery .overall-node-status{color:#e4c78a}
+@media(max-width:620px){.overall-journey-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.overall-journey-summary>div:nth-child(3){grid-column:1/-1}.overall-journey-summary strong{font-size:13px}}
+@media(max-width:420px){.overall-journey .overall-node{min-height:133px}}

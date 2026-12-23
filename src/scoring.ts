@@ -12,7 +12,7 @@ export const SKILLS = [
 export const ADVANCED_SKILLS=[
  ['handstand_push_up','Handstand push-up',5,'reps'],
  ['one_arm_pull_up','One-arm pull-up',3,'reps'],
- ['one_arm_handstand','One-arm handstand',10,'sec'],
+ ['one_arm_handstand','One-arm handstand hold',10,'sec'],
 ] as const;
 export const ALL_SKILLS=[...SKILLS,...ADVANCED_SKILLS] as const;
 export const SCALE = [
@@ -141,7 +141,7 @@ const definitions:RoadmapDefinition[]=[
   {key:'planche',goals:[{key:'dips',target:15},{key:'pike_push_ups',target:15},{key:'push_ups',target:25},{key:'l_sit',target:15}],stages:['Frog hold','Planche lean','Band-assisted tuck','Tuck planche','Band-assisted advanced tuck','Advanced tuck planche','Band-assisted straddle','Straddle planche','Band-assisted full hold','Full planche'],milestone:3},
   {key:'handstand_push_up',advanced:true,goals:[{key:'handstand',target:30},{key:'pike_push_ups',target:15},{key:'dips',target:15}],stages:['Elevated bike push-up','Wall handstand push-up','Controlled negative','Freestanding handstand push-up'],milestone:1},
   {key:'one_arm_pull_up',advanced:true,goals:[{key:'pull_ups',target:15},{key:'chin_ups',target:15}],stages:['Archer pull-up','Offset assisted pull','Assisted one-arm pull-up','Band-assisted one-arm pull-up','Strict one-arm pull-up'],milestone:1},
-  {key:'one_arm_handstand',advanced:true,goals:[{key:'handstand',target:45},{key:'pike_push_ups',target:15},{key:'l_sit',target:15}],stages:['Controlled weight shifts','Fingertip-assisted balance','Assisted one-arm balance','Freestanding one-arm handstand'],milestone:3},
+  {key:'one_arm_handstand',advanced:true,goals:[{key:'handstand',target:45},{key:'pike_push_ups',target:15},{key:'l_sit',target:15}],stages:['Controlled weight shifts','Fingertip-assisted balance','Assisted one-arm balance','Freestanding one-arm handstand hold'],milestone:3},
 ];
 export const ROADMAP=definitions.map(d=>({...d,
   prerequisites:d.goals.map(g=>{const m=[...STRENGTH,...ALL_SKILLS].find(x=>x[0]===g.key)!;return g.target+' '+(m.length===4?m[3]+' ':'')+m[1].toLowerCase()}).join(' · '),

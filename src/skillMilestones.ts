@@ -113,8 +113,8 @@ export const MILESTONES:Record<SkillKey,Milestone[]>={
  one_arm_handstand:[
   m('Weight shifts','Handstand weight shifts',10,'sec','Other','Skill practice',true),
   m('Fingertip-assisted','Fingertip-assisted handstand',8,'sec','Other','Skill practice',true),
-  m('Assisted one-arm balance','Assisted one-arm handstand',5,'sec','Other','Skill practice',true),
-  m('Freestanding one-arm handstand','One-arm handstand',3,'sec','Other','Skill practice',false,'one_arm_handstand',['Freestanding one-arm handstand'])],
+  m('Assisted one-arm balance','Assisted one-arm handstand hold',5,'sec','Other','Skill practice',true,undefined,['Assisted one-arm handstand']),
+  m('Freestanding one-arm handstand hold','One-arm handstand hold',3,'sec','Other','Skill practice',false,'one_arm_handstand',['One-arm handstand','Freestanding one-arm handstand','One-hand handstand','One-hand handstand hold','Freestanding one-arm handstand hold'])],
 };
 // Supporting drills also have measurable quality goals. Their scores never replace the skill itself.
 export const SUPPORT_GOALS:Partial<Record<SkillKey,Milestone[]>>={
