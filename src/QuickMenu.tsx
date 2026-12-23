@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import {useEffect,useRef,useState} from 'react';
 import type {Page} from './nav';
 const groups:{label:string;pages:[Page,string][]}[]=[
@@ -16,12 +17,12 @@ export function QuickMenu({page,onNavigate,onSignOut}:{page:Page;onNavigate:(p:P
  },[open]);
  useEffect(()=>{setOpen(false)},[page]);
  return <div className="quick-menu" ref={root}>
-  <button className={'menu-trigger '+(open?'active':'')} ref={toggle} aria-label={open?'Close navigation menu':'Open navigation menu'} aria-expanded={open} aria-controls="quick-navigation" onClick={()=>setOpen(v=>!v)}>
+  <button className={'menu-trigger '+(open?'active':'')} ref={toggle} aria-label={tr(open?'Close navigation menu':'Open navigation menu')} aria-expanded={open} aria-controls="quick-navigation" onClick={()=>setOpen(v=>!v)}>
    <span className="hamburger-icon" aria-hidden="true"><i/><i/><i/></span>
   </button>
-  {open&&<div className="quick-navigation" id="quick-navigation" role="navigation" aria-label="Quick navigation">
-   {groups.map(g=><section key={g.label}><small>{g.label}</small>{g.pages.map(([p,label])=><button key={p} className={p===page?'active':''} aria-current={p===page?'page':undefined} onClick={()=>{setOpen(false);onNavigate(p)}}>{label}{p===page&&<span aria-hidden="true">✓</span>}</button>)}</section>)}
-   <section><small>Account</small><button className={page==='Profile'?'active':''} aria-current={page==='Profile'?'page':undefined} onClick={()=>{setOpen(false);onNavigate('Profile')}}>Profile{page==='Profile'&&<span aria-hidden="true">✓</span>}</button><button className="menu-signout" onClick={()=>{setOpen(false);onSignOut()}}>Sign out <span aria-hidden="true">↪</span></button></section>
+  {open&&<div className="quick-navigation" id="quick-navigation" role="navigation" aria-label={tr("Quick navigation")}>
+   {groups.map(g=><section key={g.label}><small>{tr(g.label)}</small>{g.pages.map(([p,label])=><button key={p} className={p===page?'active':''} aria-current={p===page?'page':undefined} onClick={()=>{setOpen(false);onNavigate(p)}}>{tr(label)}{p===page&&<span aria-hidden="true">✓</span>}</button>)}</section>)}
+   <section><small>{tr("Account")}</small><button className={page==='Profile'?'active':''} aria-current={page==='Profile'?'page':undefined} onClick={()=>{setOpen(false);onNavigate('Profile')}}>{tr("Profile")}{page==='Profile'&&<span aria-hidden="true">✓</span>}</button><button className="menu-signout" onClick={()=>{setOpen(false);onSignOut()}}>{tr("Sign out ")}<span aria-hidden="true">↪</span></button></section>
   </div>}
  </div>;
 }
