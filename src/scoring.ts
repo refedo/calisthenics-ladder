@@ -1,7 +1,7 @@
 export const STRENGTH = [
   ['push_ups','Push-ups',50], ['pull_ups','Pull-ups',20],
   ['chin_ups','Chin-ups',20], ['dips','Dips',25],
-  ['diamond_push_ups','Diamond push-ups',30], ['pike_push_ups','Pike push-ups',25],
+  ['diamond_push_ups','Diamond push-ups',30], ['pike_push_ups','Bike push-ups',25],
 ] as const;
 export const SKILLS = [
   ['handstand','Handstand',45,'sec'], ['muscle_up','Muscle-up',5,'reps'],
@@ -139,7 +139,7 @@ const definitions:RoadmapDefinition[]=[
   {key:'front_lever',goals:[{key:'pull_ups',target:12},{key:'chin_ups',target:10},{key:'l_sit',target:15}],stages:['Tuck','Advanced tuck','One-leg / straddle','Full front lever'],milestone:5},
   {key:'human_flag',goals:[{key:'pull_ups',target:12},{key:'dips',target:15},{key:'pike_push_ups',target:12}],stages:['Supported vertical flag','Tuck flag','Straddle flag','Full human flag'],milestone:5},
   {key:'planche',goals:[{key:'dips',target:15},{key:'pike_push_ups',target:15},{key:'push_ups',target:25},{key:'l_sit',target:15}],stages:['Planche lean','Tuck planche','Advanced tuck / straddle','Full planche'],milestone:3},
-  {key:'handstand_push_up',advanced:true,goals:[{key:'handstand',target:30},{key:'pike_push_ups',target:15},{key:'dips',target:15}],stages:['Elevated pike push-up','Wall handstand push-up','Controlled negative','Freestanding handstand push-up'],milestone:1},
+  {key:'handstand_push_up',advanced:true,goals:[{key:'handstand',target:30},{key:'pike_push_ups',target:15},{key:'dips',target:15}],stages:['Elevated bike push-up','Wall handstand push-up','Controlled negative','Freestanding handstand push-up'],milestone:1},
   {key:'one_arm_pull_up',advanced:true,goals:[{key:'pull_ups',target:15},{key:'chin_ups',target:15}],stages:['Archer pull-up','Offset assisted pull','Assisted one-arm pull-up','Strict one-arm pull-up'],milestone:1},
   {key:'one_arm_handstand',advanced:true,goals:[{key:'handstand',target:45},{key:'pike_push_ups',target:15},{key:'l_sit',target:15}],stages:['Controlled weight shifts','Fingertip-assisted balance','Assisted one-arm balance','Freestanding one-arm handstand'],milestone:3},
 ];

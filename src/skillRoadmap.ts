@@ -2,6 +2,7 @@ import {ROADMAP,ALL_SKILLS,STRENGTH,score,nextSkill} from './scoring.ts';
 import type {SkillKey,Values,Assessment} from './scoring.ts';
 import type {ProgramExercise,ProgramTemplate} from './programs.ts';
 import type {TrainingSession} from './training.ts';
+import {normalizedExercise} from './training.ts';
 import {checkpointStatus} from './skillMilestones.ts';
 
 type Drill=ProgramExercise & {goal:string;why:string};
@@ -44,10 +45,10 @@ export const PATHS:Record<SkillKey,Path>={
   drill('Hollow hold','Core','Abdominals','3 × 10 sec','30-sec hold','Maintain a rigid body line.'),
  ],checks:['Planche lean: 20 sec','Tuck planche: 10 sec','Advanced tuck or straddle: 8 sec','Full planche: 3 sec']},
  handstand_push_up:{focus:'Overhead pressing · shoulders & triceps · handstand stability',drills:[
-  drill('Elevated pike push-ups','Push','Shoulders','2 × 5 reps','10 controlled reps','Build overhead pressing through a comfortable range.'),
+  drill('Elevated bike push-ups','Push','Shoulders','2 × 5 reps','10 controlled reps','Build overhead pressing through a comfortable range.'),
   drill('Wall handstand push-ups','Push','Shoulders','2 × 2 reps','5 controlled full-range reps','Use a coach, stable wall and safe exit; regress the range if needed.'),
   drill('Wall handstand hold','Push','Shoulders','3 × 10 sec','45-sec controlled hold','Build a stable inverted body line.'),
- ],checks:['Elevated pike push-ups: 10 reps','Wall handstand push-ups: 5 reps','Controlled assisted negative: 3 reps','Freestanding handstand push-up: 1 rep']},
+ ],checks:['Elevated bike push-ups: 10 reps','Wall handstand push-ups: 5 reps','Controlled assisted negative: 3 reps','Freestanding handstand push-up: 1 rep']},
  one_arm_pull_up:{focus:'Unilateral lat & biceps strength · grip · scapular stability',drills:[
   drill('Archer pull-ups','Pull','Lats','2 × 3 reps each side','5 controlled reps each side','Shift load progressively without twisting.'),
   drill('Offset assisted pull-ups','Pull','Lats','2 × 3 reps each side','5 controlled reps each side','Use the other hand to adjust the assistance.'),
@@ -105,7 +106,7 @@ export function skillPlan(v:Values,key:SkillKey){
  // Skill-specific benchmarks have no max-test field yet. Keep them visible
  // and explicitly unverified instead of treating completed training volume as a personal best.
  const exercises:ProgramExercise[]=ready&&!unlocked?path.drills.slice(0,3).map(({name,category,focus,target,block})=>({name,category,focus,target,block})):ranked.slice(0,3).map(g=>g.exercise);
- const unique=exercises.filter((e,i)=>exercises.findIndex(x=>x.name===e.name)===i);
+ const unique=exercises.filter((e,i)=>exercises.findIndex(x=>normalizedExercise(x.name)===normalizedExercise(e.name))===i);
  return {key,label:meta[1],unit:meta[3],current:v[key]??null,advanced:!!def.advanced,milestone:def.milestone,unlocked,ready,phase,goals,missing,met:goals.length-missing.length,path,exercises:unlocked?[]:unique};
 }
 export function recommendedPlan(v:Values){const next=nextSkill(v);return next?skillPlan(v,next.key):null}
@@ -120,7 +121,7 @@ export function roadmapWorkout(v:Assessment,key:SkillKey,ciValues:Values=v,rows?
   const target=next.index===3?'Practice a safe progression; log only strict full-skill results':
    (next.unit==='sec'?'3 × '+Math.min(5,next.target)+' sec':'2 × '+Math.min(3,next.target)+' reps')+(next.bothSides?' each side':'');
   const stage={name:next.name,category:next.category,focus:next.focus,target,block:'Skill technique'};
-  exercises=[stage,...plan.exercises.filter(e=>e.name!==stage.name).slice(0,2)];
+  exercises=[stage,...plan.exercises.filter(e=>normalizedExercise(e.name)!==normalizedExercise(stage.name)).slice(0,2)];
  }
  const id='roadmap-'+key+'-'+v.tested_on+'-'+(plan.ready?'skill'+(next&&next.index>0?'-'+next.index:''):'foundation');
  return {id,theme:'roadmap-'+key,title:plan.label+' · '+plan.phase,collection:'Skills Roadmap',level:score(ciValues).level,source_on:null,weekday:null,published:true,notes:'Suggested starting volume, not a max test. Choose a pain-free regression, leave repetitions in reserve, and rest between sets.',exercises};

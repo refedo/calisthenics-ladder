@@ -44,7 +44,7 @@ export const MILESTONES:Record<SkillKey,Milestone[]>={
   m('Advanced tuck or straddle','Straddle planche',8,'sec','Other','Skill practice',false,undefined,['Advanced tuck planche']),
   m('Full planche','Planche',3,'sec','Other','Skill practice',false,'planche',['Full planche'])],
  handstand_push_up:[
-  m('Elevated pike push-ups','Elevated pike push-ups',10,'reps','Push','Shoulders'),
+  m('Elevated bike push-ups','Elevated bike push-ups',10,'reps','Push','Shoulders'),
   m('Wall handstand push-ups','Wall handstand push-ups',5,'reps','Push','Shoulders'),
   m('Controlled assisted negative','Assisted handstand push-up negative',3,'reps','Push','Shoulders'),
   m('Freestanding handstand push-up','Handstand push-up',1,'reps','Push','Shoulders',false,'handstand_push_up',['Freestanding handstand push-ups'])],

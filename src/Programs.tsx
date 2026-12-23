@@ -1,9 +1,9 @@
 import {useEffect,useMemo,useState} from 'react';
 import {supabase} from './supabase';
 import {LEVELS} from './scoring';
-import {CATEGORIES,FOCUSES,trainingToday,classifyMovement} from './training';
+import {CATEGORIES,FOCUSES,trainingToday,normalizedExercise} from './training';
 import type {TrainingCategory} from './training';
-import {DEMO_PROGRAMS,WEEKDAYS,emptyTemplate,emptyExercise,exerciseLibrary,parseProgramImport,validateProgram} from './programs';
+import {DEMO_PROGRAMS,WEEKDAYS,emptyTemplate,emptyExercise,exerciseLibrary,parseProgramImport,validateProgram,canonicalProgram} from './programs';
 import type {ProgramExercise,ProgramLevel,ProgramSelection,ProgramTemplate} from './programs';
 import {MovementPicker} from './MovementPicker';
 const err=(e:unknown)=>(e as {message?:string}).message??String(e);
@@ -23,7 +23,7 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
     if(!supabase||!userId)throw Error('Sign in first.');
     const [p,m]=await Promise.all([supabase.from('program_templates').select(fields).order('source_on',{ascending:false,nullsFirst:false}),supabase.from('program_managers').select('user_id').eq('user_id',userId).maybeSingle()]);
     if(p.error)throw p.error;if(m.error)throw m.error;
-    if(active){setRows(((p.data??[]) as ProgramTemplate[]).map(t=>({...t,exercises:t.exercises.map(classifyMovement)})));setManager(!!m.data);}
+    if(active){setRows(((p.data??[]) as ProgramTemplate[]).map(canonicalProgram));setManager(!!m.data);}
    }catch(e){if(active)setError(err(e));}
    finally{if(active)setLoading(false);}
   }
@@ -31,7 +31,7 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
  },[demo,userId,retry]);
  const published=rows.filter(t=>t.published);
  const library=useMemo(()=>exerciseLibrary(manager&&view==='manage'?rows:published,editor?.level),[rows,manager,view,editor?.level]);
- const visible=published.filter(t=>(level==='All'||t.level===level)&&(collection==='All'||t.collection===collection)&&[t.title,t.collection,...t.exercises.map(e=>e.name)].some(v=>v.toLowerCase().includes(query.toLowerCase())));
+ const visible=published.filter(t=>(level==='All'||t.level===level)&&(collection==='All'||t.collection===collection)&&[t.title,t.collection,...t.exercises.map(e=>e.name)].some(v=>v.toLowerCase().includes(query.toLowerCase())||normalizedExercise(v).includes(normalizedExercise(query))));
  const collections=[...new Set(published.map(t=>t.collection))];
  async function save(t:ProgramTemplate){
   if(!manager||!supabase||busy)return;
@@ -40,7 +40,7 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
    const clean=validateProgram(t);
    const {data,error}=await supabase.from('program_templates').upsert(clean,{onConflict:'id'}).select(fields).single();
    if(error)throw error;
-   setRows(prev=>[...prev.filter(x=>x.id!==clean.id),data as ProgramTemplate]);
+   setRows(prev=>[...prev.filter(x=>x.id!==clean.id),canonicalProgram(data as ProgramTemplate)]);
    setEditor(null);setNotice(clean.published?'Session published for signed-in athletes.':'Draft saved.');
   }catch(e){setError(err(e));}finally{setBusy(false);}
  }
@@ -51,7 +51,7 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
    // Duplicate IDs are skipped; imports cannot overwrite a manager's updates or published records.
    const {data,error}=await supabase.from('program_templates').upsert(importRows,{onConflict:'id',ignoreDuplicates:true}).select(fields);
    if(error)throw error;
-   const inserted=(data??[]) as ProgramTemplate[];
+   const inserted=((data??[]) as ProgramTemplate[]).map(canonicalProgram);
    setRows(old=>[...old,...inserted.filter(t=>!old.some(x=>x.id===t.id))]);
    setNotice(inserted.length+' new drafts imported; '+(importRows.length-inserted.length)+' existing IDs skipped.');setImportRows([]);
   }catch(e){setError(err(e));}finally{setBusy(false);}
@@ -76,7 +76,7 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
    {expanded===t.id&&<div className="template-list">{t.exercises.map((e,i)=><div key={i}><span><b>{e.name}</b><small>{e.block||e.category} · {e.focus}</small></span><span>{e.target||'Not specified'}</span></div>)}</div>}
   </section>)}</div>
   {!visible.length&&<section className="panel empty">No published sessions for this selection. Try another level or collection; a program manager can add a suitable variant.</section>}
- </>:view==='library'?<section className="panel"><div className="section-head"><h3>Exercise library</h3><span className="tag">{library.length} exercises</span></div><label>Search exercise<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, category or focus"/></label><div className="table-scroll"><table><thead><tr><th>Exercise</th><th>Category</th><th>Focus</th></tr></thead><tbody>{library.filter(e=>[e.name,e.category,e.focus].some(s=>s.toLowerCase().includes(query.toLowerCase()))).map(e=><tr key={e.category+'|'+e.name.toLowerCase()}><td>{e.name}</td><td>{e.category}</td><td>{e.focus}</td></tr>)}</tbody></table></div></section>:manager?<>
+ </>:view==='library'?<section className="panel"><div className="section-head"><h3>Exercise library</h3><span className="tag">{library.length} exercises</span></div><label>Search exercise<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, category or focus"/></label><div className="table-scroll"><table><thead><tr><th>Exercise</th><th>Category</th><th>Focus</th></tr></thead><tbody>{library.filter(e=>[e.name,e.category,e.focus].some(s=>s.toLowerCase().includes(query.toLowerCase())||normalizedExercise(s).includes(normalizedExercise(query)))).map(e=><tr key={e.category+'|'+e.name.toLowerCase()}><td>{e.name}</td><td>{e.category}</td><td>{e.focus}</td></tr>)}</tbody></table></div></section>:manager?<>
   <section className="panel"><div className="section-head"><h3>Program manager</h3><button className="primary compact" disabled={busy} onClick={()=>setEditor(emptyTemplate())}>+ New session</button></div><p>Create sessions, review imported workouts and publish level-specific variants. Drafts are visible only to program managers.</p>
    <label>Import session templates (.json)<input type="file" accept=".json,application/json" disabled={busy} onChange={async e=>{const f=e.target.files?.[0];setImportRows([]);setError('');if(f){try{if(f.size>1000000)throw Error('Import is too large.');setImportRows(parseProgramImport(await f.text()));}catch(e){setError(err(e));}}e.target.value='';}}/></label>
    {importRows.length>0&&<div className="notice"><b>{importRows.length} templates ready for draft import.</b> Nothing is published or logged as completed. <button className="primary compact" disabled={busy} onClick={importDrafts}>Import drafts</button> <button className="link" onClick={()=>setImportRows([])}>Cancel</button></div>}
@@ -97,3 +97,4 @@ export function Programs({section,demo,userId,recommended,onUse,onAssess}:{secti
  </>:null}
  </>;
 }
+

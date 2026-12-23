@@ -1,3 +1,4 @@
+import {correctedProgramText} from './exerciseNames.ts';
 import {LEVELS} from './scoring.ts';
 import {CATALOGUE} from './catalogue.ts';
 import {CATEGORIES,FOCUSES,plannedRepCount,classifyMovement,normalizedExercise} from './training.ts';
@@ -5,6 +6,9 @@ import type {TrainingCategory,TrainingItem} from './training.ts';
 export type ProgramLevel=typeof LEVELS[number];
 export type ProgramExercise={name:string;category:TrainingCategory;focus:string;target:string;block:string};
 export type ProgramTemplate={id:string;theme:string;title:string;collection:string;level:ProgramLevel;source_on:string|null;weekday:number|null;notes:string;exercises:ProgramExercise[];published:boolean};
+export function canonicalProgram(t:ProgramTemplate):ProgramTemplate{
+ return {...t,title:correctedProgramText(t.title),collection:correctedProgramText(t.collection),notes:correctedProgramText(t.notes),exercises:t.exercises.map(e=>classifyMovement({...e,target:correctedProgramText(e.target),block:correctedProgramText(e.block)}))};
+}
 export type ProgramSelection={template:ProgramTemplate;date:string};
 export const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 export const emptyExercise=():ProgramExercise=>({name:'',category:'Push',focus:'General',target:'',block:''});
@@ -18,7 +22,7 @@ export function validateProgram(value:unknown):ProgramTemplate{
   if(!e||!field(e.name,100,true)||!CATEGORIES.includes(e.category)||!field(e.focus,50,true)||!FOCUSES[e.category].includes(e.focus)||!field(e.target,300)||!field(e.block,100))throw Error('Invalid exercise in '+t.title+'. Check category, focus and target.');
  }
  if(t.published&&t.exercises.some(e=>!e.target.trim()||/not recorded|unclear|confirm/i.test(e.target)))throw Error('Resolve missing or uncertain exercise targets before publishing '+t.title+'.');
- return {id:t.id,theme:t.theme,title:t.title,collection:t.collection,level:t.level,source_on:t.source_on,weekday:t.weekday,notes:t.notes,exercises:t.exercises.map(e=>classifyMovement({name:e.name,category:e.category,focus:e.focus,target:e.target,block:e.block})),published:t.published};
+ return canonicalProgram({id:t.id,theme:t.theme,title:t.title,collection:t.collection,level:t.level,source_on:t.source_on,weekday:t.weekday,notes:t.notes,exercises:t.exercises.map(e=>({name:e.name,category:e.category,focus:e.focus,target:e.target,block:e.block})),published:t.published});
 }
 export function parseProgramImport(raw:string):ProgramTemplate[]{
  const data=JSON.parse(raw);
@@ -63,3 +67,4 @@ export const DEMO_PROGRAMS:ProgramTemplate[]=[
   {name:'Dead bug',category:'Core',focus:'Abdominals',target:'Short controlled sets',block:'Control'}
  ]}
 ];
+

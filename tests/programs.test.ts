@@ -48,6 +48,7 @@ test('Shared catalogue maps aerobic aliases, deduplicates and fills only matchin
  assert.equal(beginnerLibrary.filter(e=>e.name==='Run'||e.name==='Running').length,1);
  assert.deepEqual(beginnerLibrary.find(e=>e.name==='Running'),{name:'Running',category:'Aerobic',focus:'Endurance',target:'200 m',block:'Warm-up'});
  assert.equal(beginnerLibrary.find(e=>e.name==='Ski erg')?.target,'');
- assert.equal(exerciseLibrary([expert,beginner],'Expert').find(e=>e.name==='Run')?.target,'500 m');
+ assert.equal(exerciseLibrary([expert,beginner],'Expert').find(e=>e.name==='Running')?.target,'500 m');
  assert.equal(programItems(expert)[0].category,'Aerobic');
 });
+

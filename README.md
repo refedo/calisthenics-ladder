@@ -54,7 +54,7 @@ Four push movements contribute 30%, two pull movements 30%, skills 40%. Seven co
 | Push-ups | 50 reps |
 | Dips | 25 reps |
 | Diamond push-ups | 30 reps |
-| Pike push-ups | 25 reps |
+| Bike push-ups | 25 reps |
 | Pull-ups / chin-ups | 20 reps each |
 | Handstand | 45 sec |
 | Muscle-up | 5 reps |
@@ -117,3 +117,7 @@ Under Progress → Skills Roadmap, athletes can review the next suggested skill 
 ### Skill milestones from training
 
 The header's three-line menu opens every existing screen directly, without adding bottom tabs. Each roadmap skill has its own illustrative athlete image. The four checkpoints per skill and supporting drill goals recognize precise exercise names and explicit best-set repetitions or continuous hold seconds in the existing private training-session JSON. Bilateral milestones require both sides and use the weaker result. Completed practice sessions appear even without a verified result. A recorded one-set repetition total may serve as a legacy best set; multiple-set totals, planned volume, missing quantities, unchecked exercises and free-text notes cannot satisfy a checkpoint. Checked full-skill performance may unlock the roadmap without changing CI (assessment-based). Results follow edits, clearing, unchecking and deletion; reused sessions reset actual results. Log a specific checkpoint directly from Skills Roadmap, or select the movement in Training and record its best result. No new database table or columns are needed.
+
+### Exercise name consistency
+
+Exercise identities share one normalized key across the library, archived programs, training log, skill milestones, lifetime movement totals and monthly trends. Legacy pike/bike, hammer raise/curl, singular/plural and verified same-movement aliases resolve to one label. Assessment storage keeps the original pike_push_ups field for compatibility while displaying Bike push-ups. Distinct exercise variations and ambiguous alternatives are not combined. Training rows are never dropped or duplicated when names are normalized; historical totals are recomputed from checked actual results and saved entries retain their own IDs and performance data. Hammer curl is classified under Pull / Biceps.
