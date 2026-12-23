@@ -372,3 +372,34 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .exercise-row .skill-result-form label{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:5px;cursor:default}
 .exercise-row .skill-result-form label input{width:100%;height:auto;min-height:40px;padding:9px 10px}
 @media(max-width:600px){.exercise-row .skill-result-log{padding-left:2.2rem}}
+
+/* Athlete essentials: practical habits without adding a primary navigation tab. */
+.essentials-tip{display:flex;align-items:center;gap:14px;margin-top:16px;background:linear-gradient(110deg,#283622,#1b211c);border-color:#405735}
+.essentials-tip-copy{flex:1;min-width:0}
+.essentials-tip-copy h3{font-size:15px;line-height:1.4}
+.essentials-tip-copy .eyebrow{letter-spacing:1px}
+.essentials-tip-link{flex:none;text-align:left}
+.essential-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #536740;border-radius:10px;background:#2d3d26;color:var(--accent)}
+.essential-icon svg{width:23px;height:23px}
+.essential-icon.sleep{color:#b9c8f8;background:#29344a;border-color:#495a78}
+.essential-icon.food{color:#f1c88c;background:#3e3426;border-color:#6c573a}
+.essentials-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(115deg,#293c24,#1a211b);border-color:#455b39}
+.essentials-intro p{margin:8px 0 0;max-width:600px}
+.essentials-intro button{flex:none}
+.essentials-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.essentials-card{margin:0;display:flex;flex-direction:column;gap:0}
+.essential-heading{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.essential-heading h2{font-size:21px}
+.essentials-card h3{font-size:15px;color:var(--accent)}
+.essentials-card h4{margin:4px 0 8px}
+.essentials-card ul{padding-left:19px;margin:0 0 18px;font-size:13px}
+.essentials-card li{margin-bottom:9px;padding-left:2px}
+.essentials-card li::marker{color:var(--accent)}
+.essential-source{color:var(--muted);font-size:11px;text-underline-offset:3px;overflow-wrap:anywhere;margin-top:auto}
+.essential-source:hover{color:var(--accent)}
+.essentials-routine>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.essentials-routine>div>section{border:1px solid var(--line);border-radius:8px;padding:13px;background:#151c16}
+.essentials-routine h4,.essentials-routine p{margin:0}
+.essentials-routine p{margin-top:6px}
+@media(max-width:1050px){.essentials-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.essentials-tip{flex-wrap:wrap;align-items:flex-start;gap:10px}.essentials-tip-copy{flex-basis:calc(100% - 52px)}.essentials-tip-link{margin-left:52px}.essentials-intro{align-items:flex-start;flex-direction:column}.essentials-routine>div{grid-template-columns:1fr}}
