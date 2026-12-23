@@ -12,10 +12,14 @@ test('Arabic components render localized content while retaining canonical selec
   const {MovementPicker}=await server.ssrLoadModule('/src/MovementPicker.tsx');
   const {AthleteEssentials}=await server.ssrLoadModule('/src/AthleteEssentials.tsx');
   const {SocialSignIn}=await server.ssrLoadModule('/src/SocialSignIn.tsx');
+  const {WhatsNew,AppCredit,APP_VERSION}=await server.ssrLoadModule('/src/WhatsNew.tsx');
   const render=(component,props)=>renderToStaticMarkup(React.createElement(component,props));
   const onboarding={name:'Walid',date:'2026-12-23',shareLeaderboard:true,save:async()=>{},onFinish:()=>{},onExit:()=>{}};
   const movement={name:'Pull-ups',library:[{name:'Pull-ups',category:'Pull',focus:'Lats',target:'10 reps',block:''}],onSelect:()=>{},onCustom:()=>{}};
   setLanguage('ar');
+  assert.match(render(WhatsNew,{}),/سجل الإصدارات/);
+  assert.match(render(AppCredit,{}),/فريق كاليسثينكس بالكنافة/);
+  assert.ok(render(WhatsNew,{}).includes('v'+APP_VERSION));
   assert.match(render(Onboarding,onboarding),/value="Beginner">مبتدئ/);
   assert.match(render(MovementPicker,movement),/value="pull-up" selected="">العقلة/);
   assert.match(render(MovementPicker,movement),/ابحث في كل التمارين بالاسم أو المهارة/);
@@ -26,6 +30,8 @@ test('Arabic components render localized content while retaining canonical selec
   assert.doesNotMatch(social,/Facebook/);
   assert.match(social,/disabled=""/);
   setLanguage('en');
+  assert.match(render(WhatsNew,{}),/Release history/);
+  assert.match(render(AppCredit,{}),/Developed by/);
   const socialEn=render(SocialSignIn,{disabled:false,onError:()=>{},onBusy:()=>{}});
   assert.match(socialEn,/Continue with Google/);
   assert.doesNotMatch(socialEn,/Continue with Apple|Continue with Facebook/);
