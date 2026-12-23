@@ -1,3 +1,5 @@
+import {SKILL_MOVEMENTS} from './skillMilestones.ts';
+import {normalizedExercise} from './training.ts';
 import type {TrainingCategory} from './training.ts';
 import type {ProgramExercise} from './programs.ts';
 
@@ -25,5 +27,6 @@ const BY_FOCUS:[TrainingCategory,string,string[]][]=[
  ['Other','Skill practice',['Handstand practice','Front lever practice','Back lever practice','Planche lean','Muscle-up','Muscle-up transition drill','Tuck front lever hold','Supported tuck back lever','Supported vertical flag','Wall balance drills','Handstand weight shifts','Fingertip-assisted handstand','One-arm handstand','Handstand']],
  ['Other','Conditioning',['Burpees','Mountain climbers','High knees','Bear crawl','Skater jumps']]
 ];
-export const CATALOGUE:ProgramExercise[]=BY_FOCUS.flatMap(([category,focus,names])=>names.map(name=>({name,category,focus,target:'',block:''})));
+const base:ProgramExercise[]=BY_FOCUS.flatMap(([category,focus,names])=>names.map(name=>({name,category,focus,target:'',block:''})));
+export const CATALOGUE:ProgramExercise[]=[...base,...SKILL_MOVEMENTS.filter(m=>!base.some(e=>normalizedExercise(e.name)===normalizedExercise(m.name)))].filter((e,i,a)=>a.findIndex(x=>normalizedExercise(x.name)===normalizedExercise(e.name))===i);
 

@@ -1,0 +1,71 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {blankValues,ALL_SKILLS,score,ROADMAP} from '../src/scoring.ts';
+import {MILESTONES,SUPPORT_GOALS,checkpointStatus,milestoneEvidence,withTrainingSkills,skillMetricForMovement,milestoneWorkout,validSkillResult} from '../src/skillMilestones.ts';
+import type {TrainingItem,TrainingSession} from '../src/training.ts';
+import {resetItems,normalizedExercise} from '../src/training.ts';
+import {roadmapWorkout,skillPlan} from '../src/skillRoadmap.ts';
+import {exerciseLibrary,validateProgram,programItems} from '../src/programs.ts';
+
+const row=(name:string,extra:Partial<TrainingItem>={},date='2026-12-23'):TrainingSession=>({trained_on:date,items:[{id:'a',name,details:'',done:true,category:'Other',...extra}]});
+const v={...blankValues(),tested_on:'2026-12-23'};
+test('each of ten skills has four structured movement benchmarks and its full skill uses the actual unlock target',()=>{
+ const library=exerciseLibrary([]);
+ for(const [key] of ALL_SKILLS){
+  const checks=MILESTONES[key];
+  assert.equal(checks.length,4);assert.equal(checks.at(-1)!.assessmentKey,key);
+  assert.equal(checks.at(-1)!.target,ROADMAP.find(r=>r.key===key)!.milestone);
+  for(const [i,c] of checks.entries()){
+   assert.ok(skillMetricForMovement(c.name));
+   assert.ok(library.some(x=>normalizedExercise(x.name)===normalizedExercise(c.name)),c.name);
+   assert.ok(validateProgram(milestoneWorkout(v,key,i)));
+   assert.equal(programItems(milestoneWorkout(v,key,i),()=>'test')[0].done,false);
+  }
+ }
+ for(const m of Object.values(SUPPORT_GOALS).flat())assert.ok(skillMetricForMovement(m.name));
+});
+test('completed practice is visible but totals, planned amounts, text and unfinished exercises cannot certify best holds',()=>{
+ const spec=MILESTONES.front_lever[0];
+ const results=[row('Tuck front lever hold',{target:'3 × 15 sec',actual_reps:45,details:'30 seconds'}),row('Tuck front lever hold',{done:false,skill_result:{unit:'sec',value:20}}),row('Advanced tuck front lever',{skill_result:{unit:'sec',value:30}})];
+ const e=milestoneEvidence(spec,results);
+ assert.equal(e.best,null);assert.equal(e.met,false);assert.equal(e.practiceSessions,1);
+ assert.equal(milestoneEvidence(spec,[row(spec.name,{skill_result:{unit:'sec',value:14}})]).met,false);
+ assert.equal(milestoneEvidence(spec,[row('Tuck front lever',{skill_result:{unit:'sec',value:15}})]).met,true);
+});
+test('reps mean best clean set, never summed multi-set reps; one confirmed set can use legacy actual reps',()=>{
+ const spec=MILESTONES.muscle_up[0];
+ assert.equal(milestoneEvidence(spec,[row('High pull-ups',{sets:3,actual_reps:15})]).met,false);
+ assert.equal(milestoneEvidence(spec,[row('High pull-ups',{sets:1,actual_reps:5})]).met,true);
+ assert.equal(milestoneEvidence(spec,[row('High pull-ups',{skill_result:{unit:'reps',value:5}})]).met,true);
+ assert.equal(milestoneEvidence(spec,[row('High pull-ups',{skill_result:{unit:'sec',value:50}})]).met,false);
+});
+test('bilateral milestones require both sides and use the weaker result',()=>{
+ const spec=MILESTONES.one_arm_pull_up[0];
+ assert.equal(milestoneEvidence(spec,[row('Archer pull-ups',{skill_result:{unit:'reps',value:8}})]).met,false);
+ assert.equal(milestoneEvidence(spec,[row('Archer pull-ups',{skill_result:{unit:'reps',value:8,other_side:4}})]).best,4);
+ assert.equal(milestoneEvidence(spec,[row('Archer pull-ups',{skill_result:{unit:'reps',value:8,other_side:5}})]).met,true);
+ assert.equal(milestoneEvidence(spec,[row('Archer pull-ups',{skill_result:{unit:'reps',value:5}}),row('Archer pull-ups',{skill_result:{unit:'reps',value:5,other_side:2}})]).met,false);
+});
+test('a clean full skill training record unlocks roadmap but does not change assessment CI or other drills',()=>{
+ const logs=[row('One-arm pull-up',{skill_result:{unit:'reps',value:1}}),row('Front lever',{skill_result:{unit:'sec',value:5}})];
+ const merged=withTrainingSkills(v,logs)!;
+ assert.equal(skillPlan(merged,'one_arm_pull_up').unlocked,true);
+ assert.equal(skillPlan(merged,'front_lever').unlocked,true);
+ assert.equal(score(v).ci,0);assert.equal(v.front_lever,0);
+ assert.equal(checkpointStatus('front_lever',logs,v).filter(x=>x.met).length,1);
+ assert.equal(withTrainingSkills(v,[row('One-arm pull-up',{done:false,skill_result:{unit:'reps',value:1}})])?.one_arm_pull_up,undefined);
+});
+test('reuse clears actual skill results; edits recalculate, and explicit zero is not a completed milestone',()=>{
+ const successful=row('Tuck front lever',{skill_result:{unit:'sec',value:15}});
+ assert.equal(checkpointStatus('front_lever',[successful],v)[0].met,true);
+ assert.equal(checkpointStatus('front_lever',[{...successful,items:resetItems(successful.items)}],v)[0].met,false);
+ assert.equal(checkpointStatus('front_lever',[row('Tuck front lever',{skill_result:{unit:'sec',value:0}})],v)[0].met,false);
+ for(const r of [{unit:'sec',value:-1},{unit:'rep',value:10},{unit:'sec',value:1001},{unit:'reps',value:2.5},{unit:'reps',value:10,other_side:'3'}])assert.equal(validSkillResult(r),false);
+});
+test('the prescribed roadmap workout advances to the next outstanding milestone based on practice',()=>{
+ const a={...v,pull_ups:12,chin_ups:10,l_sit:15};
+ const logs=[row('Tuck front lever hold',{skill_result:{unit:'sec',value:15}})];
+ const workout=roadmapWorkout(a,'front_lever',a,logs,a)!;
+ assert.equal(workout.exercises[0].name,'Advanced tuck front lever');
+ assert.ok(workout.id.endsWith('-1'));
+});

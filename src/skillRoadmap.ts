@@ -1,6 +1,8 @@
 import {ROADMAP,ALL_SKILLS,STRENGTH,score,nextSkill} from './scoring.ts';
 import type {SkillKey,Values,Assessment} from './scoring.ts';
 import type {ProgramExercise,ProgramTemplate} from './programs.ts';
+import type {TrainingSession} from './training.ts';
+import {checkpointStatus} from './skillMilestones.ts';
 
 type Drill=ProgramExercise & {goal:string;why:string};
 type Path={focus:string;drills:Drill[];checks:string[];extra?:string};
@@ -107,9 +109,19 @@ export function skillPlan(v:Values,key:SkillKey){
  return {key,label:meta[1],unit:meta[3],current:v[key]??null,advanced:!!def.advanced,milestone:def.milestone,unlocked,ready,phase,goals,missing,met:goals.length-missing.length,path,exercises:unlocked?[]:unique};
 }
 export function recommendedPlan(v:Values){const next=nextSkill(v);return next?skillPlan(v,next.key):null}
-export function roadmapWorkout(v:Assessment,key:SkillKey,ciValues:Values=v):ProgramTemplate|null{
+export function roadmapWorkout(v:Assessment,key:SkillKey,ciValues:Values=v,rows?:TrainingSession[],tests:Values=v):ProgramTemplate|null{
  const plan=skillPlan(v,key);
  if(!plan.exercises.length)return null;
- const id='roadmap-'+key+'-'+v.tested_on+'-'+(plan.ready?'skill':'foundation');
- return {id,theme:'roadmap-'+key,title:plan.label+' · '+plan.phase,collection:'Skills Roadmap',level:score(ciValues).level,source_on:null,weekday:null,published:true,notes:'Suggested starting volume, not a max test. Choose a pain-free regression, leave repetitions in reserve, and rest between sets.',exercises:plan.exercises};
+ const next=rows&&plan.ready?checkpointStatus(key,rows,tests).find(s=>!s.met):undefined;
+ // Move on to the next verified gap after earlier practice benchmarks are met.
+ // The last stage is a recording opportunity, not an instruction to force a full attempt.
+ let exercises=plan.exercises;
+ if(next&&next.index>0){
+  const target=next.index===3?'Practice a safe progression; log only strict full-skill results':
+   (next.unit==='sec'?'3 × '+Math.min(5,next.target)+' sec':'2 × '+Math.min(3,next.target)+' reps')+(next.bothSides?' each side':'');
+  const stage={name:next.name,category:next.category,focus:next.focus,target,block:'Skill technique'};
+  exercises=[stage,...plan.exercises.filter(e=>e.name!==stage.name).slice(0,2)];
+ }
+ const id='roadmap-'+key+'-'+v.tested_on+'-'+(plan.ready?'skill'+(next&&next.index>0?'-'+next.index:''):'foundation');
+ return {id,theme:'roadmap-'+key,title:plan.label+' · '+plan.phase,collection:'Skills Roadmap',level:score(ciValues).level,source_on:null,weekday:null,published:true,notes:'Suggested starting volume, not a max test. Choose a pain-free regression, leave repetitions in reserve, and rest between sets.',exercises};
 }

@@ -55,7 +55,7 @@ test('roadmap exercises are valid training templates mapped to the movement libr
   }
  }
 });
-test('skill mastery comes only from the assessment, not completed training reps or goal readiness',()=>{
+test('strength-goal readiness alone never unlocks a skill',()=>{
  const v={...blankValues(),pull_ups:50,chin_ups:50,dips:50,pike_push_ups:30,push_ups:50,l_sit:30};
  const p=skillPlan(v,'muscle_up');
  assert.equal(p.ready,true);assert.equal(p.current,0);assert.equal(p.unlocked,false);

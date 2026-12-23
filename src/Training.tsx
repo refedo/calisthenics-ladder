@@ -12,6 +12,8 @@ import type {ProgramSelection,ProgramTemplate,ProgramExercise} from './programs'
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('en',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 const monthLabel=(month:string)=>new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T00:00:00Z'));
 import {MovementPicker} from './MovementPicker';
+import {SkillResultEditor} from './SkillResultEditor';
+import {skillMetricForMovement} from './skillMilestones';
 import type {TrainingLog} from './useTrainingLog';
 const message=(e:unknown)=>(e as {message?:string}).message??String(e);
 export function Training({demo,userId,assessments,onAssess,onPrograms,selection,onClearSelection,log,onProgress,weightKg}:{weightKg?:number;demo:boolean;userId?:string;assessments:Assessment[];onAssess:()=>void;onPrograms:()=>void;selection:ProgramSelection|null;onClearSelection:()=>void;log:TrainingLog;onProgress:()=>void}){
@@ -112,25 +114,26 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
        {attachableArchives.map(t=><div className="archive-add" key={t.id}><span>{t.title} · {t.level}</span><button className="secondary compact" disabled={!canEdit} onClick={async()=>{try{await persist(addProgramItems(stored,t));}catch(e){setError(message(e));}}}>Add workout</button></div>)}
       </>}
      </div>}
-     {items.length>0&&<p className="small muted">Checking done records your entered reps, or the exact planned total if you performed it as written. Tap the actual reps or distance to change the result. Only confirmed results count.</p>}
+     {items.length>0&&<p className="small muted">Checking done records your entered reps, or the exact planned total if you performed it as written. Tap the actual reps or distance to change the result. Only confirmed results count. For skill exercises, log your best clean set or hold separately to update Skills Roadmap.</p>}
      <div className="training-progress"><div><strong>{done} / {items.length}</strong> exercises done <span>{items.length?Math.round(done/items.length*100):0}%</span></div><div className="bar"><i style={{width:(items.length?done/items.length*100:0)+'%'}}/></div></div>
      {stored.length>0&&<p className="small"><strong>{dayReps.total.toLocaleString()} recorded reps</strong> in this session{dayCalories>0&&<> · <strong>≈ {dayCalories.toLocaleString()} kcal</strong> burned (estimate)</>}</p>}
      {status==='completed'&&<div className="session-success" role="status">✓ Session accomplished!</div>}
-     {items.length>0?<div className="exercise-list">{items.map(item=><div className={'exercise-row '+(item.done?'checked':'')} key={item.id}>
+     {items.length>0?<div className="exercise-list">{items.map(item=>{const skillMetric=skillMetricForMovement(item.name);return <div className={'exercise-row '+(item.done?'checked':'')} key={item.id}>
       <label><input type="checkbox" checked={item.done} disabled={!canEdit} onChange={e=>void persist(items.map(x=>x.id===item.id?setTrainingDone(x,e.target.checked):x))}/><span><strong>{item.name}</strong><small>{[item.category??'Uncategorized',item.focus&&item.focus!=='General'?item.focus:'',item.sets!=null?item.sets+' sets':'',item.details].filter(Boolean).join(' · ')}</small>{item.target&&<small className="planned-target">{item.block?item.block+' · ':''}Plan: {item.target}</small>}</span></label>
       <button className="link exercise-edit" disabled={!canEdit} onClick={()=>edit(item)}>Edit</button><button className="link exercise-remove" disabled={!canEdit} aria-label={'Remove '+item.name} title={'Remove '+item.name} onClick={()=>{if(editing===item.id)clearEditor();void persist(items.filter(x=>x.id!==item.id));}}>×</button>
-      <div className="quick-log">
+      {(!skillMetric||skillMetric.unit!=='sec')&&<div className="quick-log">
        {quick?.id===item.id?<form className="quick-reps" onSubmit={e=>{e.preventDefault();void saveQuick(item);}}>
         <label>{item.category==='Aerobic'?'Actual distance (m)':'Actual total reps'}<input autoFocus type="number" inputMode="numeric" min="0" max={item.category==='Aerobic'?1000000:100000} step="1" value={quick.value} disabled={!canEdit} onChange={e=>setQuick({...quick,value:e.target.value})}/></label>
         <button className="primary compact" disabled={!canEdit}>Save</button><button type="button" className="link" disabled={busy} onClick={()=>setQuick(null)}>Cancel</button>
        </form>:<button type="button" className="quick-value" disabled={!canEdit} onClick={()=>{const value=item.category==='Aerobic'?distanceNumber(item.actual_distance_m):repNumber(item.actual_reps);setQuick({id:item.id,value:value===null?'':String(value)});}} aria-label={'Change actual '+(item.category==='Aerobic'?'distance':'reps')+' for '+item.name}>
         {item.category==='Aerobic'?(distanceNumber(item.actual_distance_m)!==null?item.actual_distance_m!.toLocaleString()+' m actual':!item.done&&plannedDistance(item.target,item.block)!==null?plannedDistance(item.target,item.block)!.toLocaleString()+' m planned · enter actual':'Enter actual distance'):(repNumber(item.actual_reps)!==null?item.actual_reps+' actual reps':!item.done&&itemPlannedReps(item)!=null?itemPlannedReps(item)+' reps planned · enter actual':'Enter actual reps')} <span aria-hidden="true">✎</span>
        </button>}
-      </div>
-     </div>)}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
+      </div>}
+      {skillMetric&&<SkillResultEditor key={item.id+'-'+item.name} item={item} spec={skillMetric} disabled={!canEdit} onSave={result=>persist(items.map(x=>x.id===item.id?{...x,skill_result:result,done:result!==null?true:x.done}:x))}/>}
+     </div>})}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>setTrainingDone(i,true)))}>Mark all done as performed</button>}
-     <form ref={editorRef} className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem=classifyMovement({...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.name===name.trim()?existing.done:false,category,focus,sets:sets===''?null:Number(sets),target:target.trim(),block:block.trim(),planned_reps:category==='Aerobic'?null:plannedRepCount(target,block),actual_reps:category==='Aerobic'?null:actualReps===''?null:repNumber(Number(actualReps)),actual_distance_m:category==='Aerobic'&&actualDistance!==''?distanceNumber(Number(actualDistance)):null});if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
+     <form ref={editorRef} className="training-add" onSubmit={async e=>{e.preventDefault();if(!name.trim()||(!editing&&items.length>=50))return;const existing=items.find(i=>i.id===editing);const newItem:TrainingItem=classifyMovement({...existing,id:existing?.id??crypto.randomUUID(),name:name.trim(),details:details.trim(),done:existing?.name===name.trim()?existing.done:false,category,focus,sets:sets===''?null:Number(sets),target:target.trim(),block:block.trim(),planned_reps:category==='Aerobic'?null:plannedRepCount(target,block),actual_reps:category==='Aerobic'?null:actualReps===''?null:repNumber(Number(actualReps)),actual_distance_m:category==='Aerobic'&&actualDistance!==''?distanceNumber(Number(actualDistance)):null,skill_result:existing&&normalizedExercise(existing.name)===normalizedExercise(name.trim())?existing.skill_result??null:null});if(await persist(existing?items.map(i=>i.id===existing.id?newItem:i):[...items,newItem]))clearEditor();}}>
       <h3>{editing?'Edit exercise':'Add exercise'}</h3>
       <div className="training-form-pair"><label>Category<select value={category} disabled={!canEdit} onChange={e=>{changeFilter(e.target.value as TrainingCategory,FOCUSES[e.target.value as TrainingCategory][0]);}}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Primary focus<select value={focus} disabled={!canEdit} onChange={e=>changeFilter(category,e.target.value)}>{FOCUSES[category].map(f=><option key={f}>{f}</option>)}</select></label></div>
       <MovementPicker key={(editing??"add")+pickerKey} name={name} library={exercisesFor(library,category,focus)} disabled={!canEdit||(!editing&&items.length>=50)} onSelect={pick} onCustom={v=>{setName(v);if(!v){setTarget('');setBlock('');}}}/>
@@ -151,3 +154,4 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
   </>}
  </>;
 }
+
