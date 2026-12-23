@@ -581,3 +581,29 @@ button.overall-node:hover{border-color:var(--accent)}
 .movement-picker{min-width:0;display:grid;gap:8px}.movement-picker select{width:100%}.movement-picker input[type=search]{width:100%;min-height:44px}.program-editor .fields>.movement-picker{grid-column:1/-1}
 
 .movement-results{display:grid;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#141914}.movement-results button{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 12px;text-align:start;color:var(--text)}.movement-results button:last-child{border-bottom:0;color:var(--accent)}.movement-results button:hover,.movement-results button:focus-visible{background:#283523;color:var(--accent)}.movement-results small{color:var(--muted)}
+
+/* Release history: the current app version, bilingual milestones and developer credit. */
+.release-page{max-width:850px;margin-inline:auto}
+.release-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(135deg,#283b23,#1b211c 80%);border-color:#526c39;padding:clamp(18px,4vw,30px)}
+.release-hero h2{color:var(--accent);font-size:clamp(38px,7vw,58px);line-height:1;letter-spacing:-.04em}
+.release-hero p{margin:10px 0 0}
+.release-mark{font-size:36px;font-weight:800;color:var(--accent);background:#c4f35e15;border:1px solid #c4f35e45;border-radius:14px;display:grid;place-items:center;width:64px;height:64px;flex:none}
+.release-heading{font-size:22px;margin:25px 0 15px}
+.release-list{border-inline-start:2px solid #40523a;padding-inline-start:17px}
+.release-card{position:relative;overflow:visible}
+.release-card::before{content:'';position:absolute;inset-inline-start:-25px;top:25px;width:12px;height:12px;box-sizing:border-box;border:2px solid var(--bg);background:var(--accent);border-radius:50%}
+.release-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.release-title{display:flex;align-items:center;gap:10px;margin-bottom:7px;color:var(--accent)}
+.release-title h3{font-size:23px}
+.release-header>time{font-size:12px;color:var(--muted);white-space:nowrap}
+.release-milestone h4{color:var(--muted);font-size:13px;margin:17px 0 11px}
+.release-milestone ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.release-milestone li{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:start;gap:10px;color:var(--text);font-size:14px;line-height:1.55}
+.release-category{display:inline-flex;width:fit-content;max-width:100%;font-size:11px;font-weight:750;padding:3px 7px;border-radius:5px;background:#343b33;color:#d2dad1}
+.release-category.new{background:#314627;color:var(--accent)}
+.release-category.fixed{background:#493a23;color:#ffdb9b}
+.app-credit{display:flex;align-items:center;justify-content:center;gap:8px 15px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:15px 0;margin-top:20px;border-top:1px solid var(--line)}
+.app-credit strong{color:var(--text);font-weight:650;unicode-bidi:isolate}
+.app-credit button{font-size:12px;min-height:32px}
+.auth-form .app-credit{margin-top:0}
+@media(max-width:620px){.release-list{padding-inline-start:12px}.release-card::before{inset-inline-start:-20px}.release-milestone li{grid-template-columns:1fr;gap:4px}.release-mark{width:52px;height:52px;font-size:28px}.release-header{gap:7px}.release-hero{gap:10px}}

@@ -19,6 +19,7 @@ import {Training} from './Training';
 import {SkillsRoadmap} from './SkillsRoadmap';
 import {OverallSkillJourney} from './OverallSkillJourney';
 import {QuickMenu} from './QuickMenu';
+import {AppCredit,WhatsNew} from './WhatsNew';
 import {AthleteProfile} from './AthleteProfile';
 import type {Profile,ProfileSettings} from './profile';
 import {readDemoProfile} from './profile';
@@ -62,7 +63,7 @@ function Auth({onDemo,initialError}:{onDemo:()=>void;initialError:string}){
  <button className="primary" disabled={busy}>{tr(busy?'Please wait…':mode==='signup'?'Create account':mode==='reset'?'Send reset link':'Sign in')}</button>
  <div className="auth-links"><button type="button" className="link" disabled={busy} onClick={()=>{setMode(mode==='signin'?'signup':'signin');setMessage('')}}>{tr(mode==='signin'?'Create an account':'Back to sign in')}</button>{mode==='signin'&&<button type="button" className="link" disabled={busy} onClick={()=>setMode('reset')}>{tr("Forgot password?")}</button>}</div>
  {message&&<p role="status" className="notice">{tr(message)}</p>}
- </form></>:<div className="notice">{tr("Supabase is not configured yet. Account creation requires a connected database. Preview the interface using demo mode.")}</div>}<button className="secondary" disabled={busy} onClick={onDemo}>{tr("Explore demo")}</button><p className="small muted">{tr("Demo records stay in this browser only. Your body measurements and detailed exercise records are private.")}</p></section></main>;
+ </form></>:<div className="notice">{tr("Supabase is not configured yet. Account creation requires a connected database. Preview the interface using demo mode.")}</div>}<button className="secondary" disabled={busy} onClick={onDemo}>{tr("Explore demo")}</button><p className="small muted">{tr("Demo records stay in this browser only. Your body measurements and detailed exercise records are private.")}</p><AppCredit/></section></main>;
 }
 function App(){
  useLanguage();
@@ -114,6 +115,7 @@ function App(){
  {tabOf(page).sections.length>0&&<div className="tabs section-tabs">{tabOf(page).sections.map(([p,label])=><button key={p} className={page===p?'active':''} onClick={()=>goto(p)}>{tr(label)}</button>)}</div>}
  {page==='Dashboard'&&<Dashboard profile={profile} skillCurrent={skillCurrent} testCurrent={testCurrent} current={current} onSkill={openRoadmapSkill} snapshots={snapshots} measurements={measurements} log={trainingLog} goto={goto} logBody={logBody}/>}
  {page==='Essentials'&&<AthleteEssentials onTrain={()=>goto('Training')}/>}
+ {page==='Updates'&&<WhatsNew/>}
  {page==='Training'&&<Training weightKg={weightKg} key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} assessments={assessments} onAssess={()=>goto('Assessment')} onPrograms={()=>goto('Programs')} log={trainingLog} onProgress={()=>goto('Progress')} selection={selectedProgram} onClearSelection={()=>setSelectedProgram(null)}/>}
  {(page==='Programs'||page==='Exercises')&&<Programs section={page==='Exercises'?'library':'sessions'} key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} recommended={current?score(current).level:undefined} onUse={selection=>{setSelectedProgram(selection);setPage('Training')}} onAssess={()=>goto('Assessment')}/>}
  {page==='Assessment'&&<AssessmentForm assessments={assessments} measurements={measurements} saveAssessment={saveAssessment} saveBody={saveBody} initialKind={assessmentKind} initialDate={assessmentDate}/>}
@@ -121,7 +123,7 @@ function App(){
  {page==='Roadmap'&&<SkillsRoadmap key={demo?'demo':session?.user.id} current={skillCurrent} testCurrent={testCurrent} currentCI={current} chosen={roadmapSkill} focusSelectedOnOpen={focusRoadmapSkill} setChosen={setRoadmapSkill} log={trainingLog} weightKg={weightKg} onAssess={()=>goto('Assessment')} onEssentials={()=>goto('Essentials')} onTrain={template=>{setSelectedProgram({template,date:today()});setPage('Training')}}/>}
  {page==='Leaderboard'&&<Leaderboard demo={demo} profile={profile!} onProfile={()=>goto('Profile')}/>}
  {page==='Profile'&&profile&&<AthleteProfile key={demo?'demo':session?.user.id} profile={profile} demo={demo} email={demo?undefined:session?.user.email} today={today()} assessment={current} measurements={measurements} save={updateProfile} onAssessment={openAssessment} onProgress={()=>goto('Tests')} onEmail={requestEmailChange} onPasswordReset={requestPasswordReset}/>}
- </>}</main></div>;
+ </>}<AppCredit onUpdates={()=>goto('Updates')}/></main></div>;
 }
 function Dashboard({profile,current,skillCurrent,testCurrent,snapshots,measurements,log,goto,logBody,onSkill}:{profile:Profile|null;current:Assessment|undefined;skillCurrent:Assessment|undefined;testCurrent:Assessment|undefined;onSkill:(skill:SkillKey)=>void;snapshots:Assessment[];measurements:Measurement[];log:TrainingLog;goto:(p:Page)=>void;logBody:()=>void}){
  const s=current?score(current):null,previous=snapshots.length>1?score(snapshots.at(-2)!):null,priority=skillCurrent?nextSkill(skillCurrent):null;

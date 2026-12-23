@@ -143,3 +143,19 @@ Google is the only social sign-in method currently offered, using Supabase Auth 
 5. Verify Google sign-in in a fresh private window on the deployed domain: first sign-up should create a profile and open onboarding; returning sign-in should load the same profile. Also test cancellation, existing email sign-in, password recovery, and language persistence. Supabase's verified-email identity linking rules govern whether a social login matches an existing account. Do not automatically merge athletes by name or unverified email.
 
 For real OAuth end-to-end testing, the Google OAuth application and credentials must already be configured in Supabase. The Google button remains disabled until the server reports availability.
+
+## App releases and What's New
+
+The in-app Home → What's New page reads `src/releases.json`; the newest entry determines
+the version displayed throughout the app. Version 0.1.0 records the actual initial
+development history; 0.2.0 introduces the release page and consistent versioning.
+Every user-facing feature, improvement or fix must ship with a new entry:
+1. Prepend a release with the release date (Riyadh local date), a title in English and Arabic,
+   and at least one categorized change in both languages. Retain the historic entries unchanged.
+2. Bump `package.json` and the two root version fields in `package-lock.json`
+   (e.g. `npm version minor --no-git-tag-version` for features or
+   `npm version patch --no-git-tag-version` for fixes; major for breaking changes).
+3. Run `npm run check:release`, `npm test` and `npm run build` before opening the PR.
+   The release-history CI checks that app changes add a new version and release entry,
+   and that earlier entries are preserved. Make the check required in the main branch
+   rules to prevent an app update without release notes.
