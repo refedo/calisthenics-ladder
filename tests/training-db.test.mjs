@@ -33,5 +33,12 @@ await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub'
 const aerobic=[{id:'r',name:'Running',details:'',done:true,category:'Aerobic',focus:'Endurance',actual_distance_m:5000}];
 await save(A,'2025-01-03',aerobic);
 assert.deepEqual((await db.query("select items from public.training_sessions where trained_on='2025-01-03'")).rows[0].items,aerobic);
+const skillItems=[{id:'skill1',name:'Tuck front lever hold',details:'',done:true,category:'Other',focus:'Skill practice',skill_result:{unit:'sec',value:15,other_side:null}},{id:'skill2',name:'Archer pull-ups',details:'',done:true,category:'Pull',focus:'Lats',skill_result:{unit:'reps',value:6,other_side:5}}];
+await save(A,'2025-01-04',skillItems);
+assert.deepEqual((await db.query("select items from public.training_sessions where trained_on='2025-01-04'")).rows[0].items,skillItems);
+await db.exec(`select set_config('request.jwt.claim.sub','${B}',false);`);
+assert.equal((await db.query("select items from public.training_sessions where trained_on='2025-01-04'")).rows.length,0);
+
 console.log('Training sessions: date limits, validation, account isolation, upsert and anonymous denial passed.');
 await db.close();
+

@@ -322,3 +322,53 @@ input[readonly]{border-style:dashed;background:#192219;color:#c4f35e}
 .skills-roadmap a{color:var(--accent)}
 @media(max-width:900px){.roadmap-detail-grid{grid-template-columns:1fr;gap:0}}
 @media(max-width:620px){.skill-target-art{padding:18px;min-height:220px;background-position:60% center}.skill-target-controls{padding:12px 16px}.roadmap-summary{gap:12px}.roadmap-summary>div{padding-left:9px}.roadmap-summary strong{font-size:14px}.roadmap-cycle-grid{grid-template-columns:1fr}.skill-picker-grid{grid-template-columns:1fr}.roadmap-heading{gap:14px}}
+
+/* Quick navigation complements the four-tab layout, on both desktop and phones. */
+.quick-menu{position:relative;z-index:35}
+.menu-trigger{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid #52634a;background:#182218;color:var(--text)}
+.menu-trigger:hover,.menu-trigger.active{background:#293c24;border-color:var(--accent);color:var(--accent)}
+.hamburger-icon{display:grid;gap:5px;width:21px}
+.hamburger-icon i{display:block;height:2px;border-radius:3px;background:currentColor}
+.quick-navigation{position:absolute;top:calc(100% + 8px);right:0;background:#1b251c;border:1px solid #52634a;box-shadow:0 14px 42px #000b;border-radius:12px;width:min(286px,calc(100vw - 28px));padding:10px;max-height:70dvh;overflow:auto}
+.quick-navigation section{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}
+.quick-navigation section:last-child{border-bottom:none}
+.quick-navigation section>small{color:var(--muted);font-weight:700;padding:3px 10px;text-transform:uppercase;letter-spacing:1px;font-size:10px}
+.quick-navigation button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;color:var(--text);background:none;border-radius:7px;text-align:left;padding:9px 10px;font-weight:650;font-size:13px;min-height:38px}
+.quick-navigation button:hover,.quick-navigation button.active{background:#304628;color:var(--accent)}
+/* Keep the full athlete in view; don't crop the selected vertical or horizontal skill. */
+.skill-specific-art{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:8px;background:#101610;min-height:0;padding:0}
+.skill-specific-art .skill-target-info{padding:24px 0 24px 24px;max-width:none}
+.selected-skill-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#131713;align-self:center}
+.skill-specific-art .skill-target-info h2{font-size:clamp(29px,3.8vw,48px)}
+.tracked-checkpoints{gap:0}
+.tracked-checkpoints li{align-items:start;border-bottom:1px solid var(--line);padding:12px 0;gap:10px}
+.checkpoint-content{display:grid;gap:4px;flex:1;min-width:0}
+.checkpoint-content strong{font-size:13px}
+.checkpoint-content small{font-size:11px}
+.checkpoint-content .bar{height:4px}
+.milestone-log{font-size:11px;white-space:nowrap;flex:none}
+.milestone-next{display:grid;gap:2px;border:1px solid #58713e;border-radius:8px;background:#283923;padding:12px;margin:10px 0}
+.milestone-next .eyebrow{margin:0;color:#b7caa4}
+.milestone-next strong{font-size:14px;color:var(--accent)}
+.drill-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.skill-result-log{grid-column:1/-1;min-width:0;border-top:1px solid #3e4d37;padding-top:8px;margin-top:4px}
+.skill-result-toggle{border:1px solid #4f6941;background:#263923;color:var(--accent);display:flex;gap:8px;align-items:center;width:100%;text-align:left;border-radius:8px;padding:9px 10px;font-size:13px;font-weight:700}
+.skill-result-toggle>span:nth-child(2){flex:1;min-width:0}
+.skill-result-toggle small{display:block;font-weight:500;color:#a6b6a1;font-size:11px}
+.skill-result-form{display:grid;gap:8px;padding:9px;border:1px solid #536f44;border-radius:8px;background:#172318}
+.skill-result-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.skill-result-form small{font-size:11px;color:var(--muted)}
+.skill-result-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:620px){
+ .skill-specific-art{grid-template-columns:1fr;gap:0}
+ .selected-skill-art{grid-row:1;width:100%;aspect-ratio:16/9}
+ .skill-specific-art .skill-target-info{padding:17px 16px 20px}
+ .skill-current strong{font-size:27px}
+ .menu-trigger{width:40px;height:40px}
+ .quick-navigation{right:-48px}
+ .tracked-checkpoints li{gap:8px}
+}
+.exercise-row .skill-result-log{flex-basis:100%;padding:8px .75rem .75rem 2.5rem}
+.exercise-row .skill-result-form label{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:5px;cursor:default}
+.exercise-row .skill-result-form label input{width:100%;height:auto;min-height:40px;padding:9px 10px}
+@media(max-width:600px){.exercise-row .skill-result-log{padding-left:2.2rem}}

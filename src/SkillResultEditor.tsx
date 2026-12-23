@@ -1,0 +1,27 @@
+import {useState} from 'react';
+import type {SkillResult,TrainingItem} from './training';
+import {validSkillResult} from './skillMilestones';
+import type {SkillMetric} from './skillMilestones';
+export function SkillResultEditor({item,spec,disabled,onSave}:{item:TrainingItem;spec:SkillMetric;disabled:boolean;onSave:(v:SkillResult|null)=>Promise<boolean>}){
+ const [open,setOpen]=useState(false),[value,setValue]=useState(''),[other,setOther]=useState(''),[error,setError]=useState('');
+ const existing=validSkillResult(item.skill_result)&&item.skill_result.unit===spec.unit?item.skill_result:null;
+ const label=spec.unit==='sec'?'best hold':'best clean set';
+ const plural=spec.unit==='sec'?'sec':'reps';
+ function start(){setValue(existing?String(existing.value):'');setOther(existing?.other_side==null?'':String(existing.other_side));setError('');setOpen(true)}
+ async function submit(){
+  const first=value.trim()===''?null:Number(value),second=other.trim()===''?null:Number(other);
+  if(first===null&&second===null){if(await onSave(null))setOpen(false);return;}
+  const r={unit:spec.unit,value:first,other_side:spec.bothSides?second:null};
+  if(!validSkillResult(r)||(spec.bothSides&&second===null)){setError('Enter '+(spec.bothSides?'both sides as ':'a ')+'whole number from 0 to 1000.');return}
+  if(await onSave(r))setOpen(false);
+ }
+ const summary=existing?spec.bothSides?'Left '+existing.value+' / right '+(existing.other_side??'—')+' '+plural:existing.value+' '+plural+' · '+label:null;
+ return <div className="skill-result-log">
+  {open?<form className="skill-result-form" onSubmit={e=>{e.preventDefault();void submit()}}>
+    <div className="skill-result-fields"><label>{spec.bothSides?'Left '+label:label.charAt(0).toUpperCase()+label.slice(1)} ({plural})<input autoFocus type="number" inputMode="numeric" min="0" max="1000" step="1" value={value} placeholder="—" disabled={disabled} onChange={e=>setValue(e.target.value)}/></label>
+    {spec.bothSides&&<label>Right {label} ({plural})<input type="number" inputMode="numeric" min="0" max="1000" step="1" value={other} placeholder="—" disabled={disabled} onChange={e=>setOther(e.target.value)}/></label>}</div>
+    <small>Record one clean set or continuous hold, not the session total.{spec.bothSides?' Both sides are needed for bilateral milestones.':''}</small>
+    <div className="skill-result-actions"><button className="primary compact" disabled={disabled}>Save result{!item.done&&value.trim()!==''?' & mark done':''}</button><button className="link" type="button" onClick={()=>setOpen(false)}>Cancel</button>{existing&&<button type="button" className="link" disabled={disabled} onClick={async()=>{if(await onSave(null))setOpen(false)}}>Clear</button>}</div>{error&&<small role="alert" className="goal-gap">{error}</small>}
+   </form>:<button className="skill-result-toggle" type="button" disabled={disabled} onClick={start} aria-label={'Record '+label+' for '+item.name}><span className="skill-result-icon" aria-hidden="true">◎</span><span>{summary??'Log '+label+' ('+plural+')'}<small>{existing?(item.done?'Counts toward Skills Roadmap':'Check exercise done to count'):'Skills Roadmap result'}</small></span><span aria-hidden="true">✎</span></button>}
+ </div>
+}

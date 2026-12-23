@@ -8,7 +8,8 @@ export const FOCUSES:Record<TrainingCategory,readonly string[]>={
  Aerobic:['Endurance'],
  Other:['General','Skill practice','Mobility','Warm-up','Conditioning']
 };
-export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null;actual_distance_m?:number|null};
+export type SkillResult={unit:'reps'|'sec';value:number;other_side?:number|null};
+export type TrainingItem={id:string;name:string;details:string;done:boolean;category?:TrainingCategory;focus?:string;sets?:number|null;target?:string;block?:string;template_id?:string;template_level?:string;template_index?:number;planned_reps?:number|null;actual_reps?:number|null;actual_distance_m?:number|null;skill_result?:SkillResult|null};
 export type TrainingSession={trained_on:string;items:TrainingItem[]};
 
 export const DEFAULT_TRAINING_DAYS=[6,1,3] as const;
@@ -39,7 +40,7 @@ export function reusableSession(rows:TrainingSession[],date:string){
  ??others.find(r=>weekday(r.trained_on)===weekday(date))
  ??others.find(r=>r.trained_on<date)??others[0];
 }
-export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,actual_reps:null,actual_distance_m:null,...(i.template_id?{sets:null,details:''}:{})}));
+export const resetItems=(items:TrainingItem[])=>items.map(i=>({...i,done:false,actual_reps:null,actual_distance_m:null,skill_result:null,...(i.template_id?{sets:null,details:''}:{})}));
 
 
 // Repetition totals are only credited when an athlete confirms a completed entry.
@@ -164,3 +165,4 @@ export function monthlyTraining(rows:TrainingSession[]){
  for(const row of rows){const month=row.trained_on.slice(0,7);const group=groups.get(month)??[];group.push(row);groups.set(month,group);}
  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([month,group])=>({month,...repetitionSummary(group)}));
 }
+

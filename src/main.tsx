@@ -6,13 +6,15 @@ import {TABS,tabOf,titleOf} from './nav';
 import type {Page} from './nav';
 import {TrainingBalance} from './TrainingBalance';
 import {STRENGTH,SKILLS,ADVANCED_SKILLS,ALL_SKILLS,roadmapAssessment,BODY,score,LEVELS,MIN,MAX,nextSkill,monthly,monthKey,blankValues,SCALE,CIRCUMFERENCE,bodyBounds,bodyTrend,classifyBody,deriveBodyNumbers,bodyConsistency,EXTRA_BENCHMARKS} from './scoring';
-import type {Assessment,BodyKey,Measurement,Values,BenchmarkKey} from './scoring';
+import type {Assessment,BodyKey,Measurement,Values,BenchmarkKey,SkillKey} from './scoring';
 import {BodyComposition,BodyTypeMatrix,MatrixExplanation} from './BodyComposition';
 import {useTrainingLog} from './useTrainingLog';
 import type {TrainingLog} from './useTrainingLog';
 import {TrainingProgress} from './TrainingProgress';
 import {Training} from './Training';
 import {SkillsRoadmap} from './SkillsRoadmap';
+import {QuickMenu} from './QuickMenu';
+import {withTrainingSkills} from './skillMilestones';
 import {Programs} from './Programs';
 import {Onboarding,NextTarget} from './Onboarding';
 import type {OnboardingSubmission,Level} from './onboarding';
@@ -55,6 +57,7 @@ function Auth({onDemo}:{onDemo:()=>void}){
 }
 function App(){
  const [selectedProgram,setSelectedProgram]=useState<ProgramSelection|null>(null);
+ const [roadmapSkill,setRoadmapSkill]=useState<SkillKey|null>(null);
  const [assessmentKind,setAssessmentKind]=useState<'strength'|'body'>('strength');
  function goto(p:Page){setSelectedProgram(null);if(p==='Assessment')setAssessmentKind('strength');setPage(p)}
  function logBody(){setAssessmentKind('body');setPage('Assessment')}
@@ -68,12 +71,13 @@ function App(){
   const [a,b]=await Promise.all([sb.from('assessments').select('*').order('tested_on'),sb.from('body_measurements').select('*').order('measured_on')]);if(a.error)throw a.error;if(b.error)throw b.error;setProfile(p as Profile);setAssessments(a.data??[]);setMeasurements(b.data??[]);setLoadedUserId(s.user.id);
  }catch(e){setError((e as {message?:string}).message??String(e));}}
  useEffect(()=>{if(session&&!demo)void load(session);},[session?.user.id,demo]);
- function beginDemo(){setSession(null);setDemo(true);setProfile({display_name:'Demo athlete',share_leaderboard:false});try{const saved=JSON.parse(localStorage.getItem('cl-demo-v1')||'null');setAssessments(saved?.a??demoAssessments);setMeasurements(saved?.b??demoBody);}catch{setAssessments(demoAssessments);setMeasurements(demoBody);}setPage('Dashboard');}
+ function beginDemo(){setRoadmapSkill(null);setSession(null);setDemo(true);setProfile({display_name:'Demo athlete',share_leaderboard:false});try{const saved=JSON.parse(localStorage.getItem('cl-demo-v1')||'null');setAssessments(saved?.a??demoAssessments);setMeasurements(saved?.b??demoBody);}catch{setAssessments(demoAssessments);setMeasurements(demoBody);}setPage('Dashboard');}
  useEffect(()=>{if(demo)localStorage.setItem('cl-demo-v1',JSON.stringify({a:assessments,b:measurements}));},[demo,assessments,measurements]);
- async function signOut(){setSelectedProgram(null);if(demo){setDemo(false);setProfile(null);setAssessments([]);setMeasurements([]);}else if(supabase){const {error}=await supabase.auth.signOut();if(error)setError(error.message);}setPage('Dashboard')}
+ async function signOut(){setRoadmapSkill(null);setSelectedProgram(null);if(demo){setDemo(false);setProfile(null);setAssessments([]);setMeasurements([]);}else if(supabase){const {error}=await supabase.auth.signOut();if(error)setError(error.message);}setPage('Dashboard')}
  const snapshots=useMemo(()=>monthly(assessments,a=>a.tested_on),[assessments]);
  const current=snapshots.at(-1);
- const skillCurrent=roadmapAssessment(assessments);
+ const testCurrent=roadmapAssessment(assessments);
+ const skillCurrent=withTrainingSkills(testCurrent,trainingLog.rows);
  async function saveAssessment(a:Assessment){if(demo){setAssessments(old=>[...old.filter(x=>x.tested_on!==a.tested_on),a].sort((x,y)=>x.tested_on.localeCompare(y.tested_on)));return;}if(!supabase||!session)throw Error('Sign in first.');const {error}=await supabase.from('assessments').upsert({...a,user_id:session.user.id},{onConflict:'user_id,tested_on'});if(error)throw error;await load(session);}
  async function saveBody(b:Measurement){if(demo){setMeasurements(old=>[...old.filter(x=>x.measured_on!==b.measured_on),b].sort((x,y)=>x.measured_on.localeCompare(y.measured_on)));return;}if(!supabase||!session)throw Error('Sign in first.');const {error}=await supabase.from('body_measurements').upsert({...b,user_id:session.user.id},{onConflict:'user_id,measured_on'});if(error)throw error;await load(session);}
  async function updateProfile(p:Profile){if(demo){setProfile(p);return;}if(!supabase||!session)throw Error('Sign in first.');const {error}=await supabase.from('profiles').update(p).eq('id',session.user.id);if(error)throw error;setProfile(old=>({...old,...p}));}
@@ -89,14 +93,14 @@ function App(){
  if(session&&!demo&&(!profile||loadedUserId!==session.user.id))return <main className="reset"><Brand/><p>{error||'Loading your athlete profile…'}</p>{error&&<button className="primary" onClick={()=>load(session)}>Retry</button>}<button className="link" onClick={signOut}>Sign out</button></main>;
  if(session&&!demo&&profile&&!profile.onboarding_completed_at&&!assessments.length)return <Onboarding key={session.user.id} name={profile.display_name} date={today()} measurement={[...measurements].reverse().find(x=>x.weight_kg!=null)} shareLeaderboard={profile.share_leaderboard} save={saveOnboarding} onExit={signOut} onFinish={program=>{goto(program?'Programs':'Dashboard');void load(session);}}/>;
  const weightKg=[...measurements].sort((x,y)=>x.measured_on.localeCompare(y.measured_on)).reverse().find(x=>x.weight_kg!=null)?.weight_kg??undefined;
- return <div className="app" data-section={tabOf(page).label.toLowerCase()}><aside><Brand/><nav>{TABS.map(t=><button key={t.label} className={tabOf(page)===t?'active':''} aria-current={tabOf(page)===t?'page':undefined} onClick={()=>goto(t.page)}><span className="nav-icon">{t.icon}</span>{t.label}</button>)}</nav><div className="side-bottom"><div className="avatar">{(profile?.display_name??'A').slice(0,1).toUpperCase()}</div><div><strong>{profile?.display_name??'Athlete'}</strong><small>{demo?'Demo mode':'Your account'}</small></div><button className="link logout" onClick={signOut}>Exit</button></div></aside><main className="content"><header><div><div className="eyebrow">CALISTHENICS LADDER</div><h1>{titleOf(page)}</h1></div><div className="header-actions"><button className="secondary compact mobile-exit" onClick={signOut}>Exit</button></div></header>{demo&&<div className="demo-banner">DEMO MODE · Sample data and local storage only — real accounts require Supabase.</div>}{error&&<div className="notice error" role="alert">{error} <button className="link" onClick={()=>session&&load(session)}>Retry</button></div>}{!profile&&!demo?<p>Loading your athlete profile…</p>:<>
+ return <div className="app" data-section={tabOf(page).label.toLowerCase()}><aside><Brand/><nav>{TABS.map(t=><button key={t.label} className={tabOf(page)===t?'active':''} aria-current={tabOf(page)===t?'page':undefined} onClick={()=>goto(t.page)}><span className="nav-icon">{t.icon}</span>{t.label}</button>)}</nav><div className="side-bottom"><div className="avatar">{(profile?.display_name??'A').slice(0,1).toUpperCase()}</div><div><strong>{profile?.display_name??'Athlete'}</strong><small>{demo?'Demo mode':'Your account'}</small></div><button className="link logout" onClick={signOut}>Exit</button></div></aside><main className="content"><header><div><div className="eyebrow">CALISTHENICS LADDER</div><h1>{titleOf(page)}</h1></div><div className="header-actions"><QuickMenu page={page} onNavigate={goto}/><button className="secondary compact mobile-exit" onClick={signOut}>Exit</button></div></header>{demo&&<div className="demo-banner">DEMO MODE · Sample data and local storage only — real accounts require Supabase.</div>}{error&&<div className="notice error" role="alert">{error} <button className="link" onClick={()=>session&&load(session)}>Retry</button></div>}{!profile&&!demo?<p>Loading your athlete profile…</p>:<>
  {tabOf(page).sections.length>0&&<div className="tabs section-tabs">{tabOf(page).sections.map(([p,label])=><button key={p} className={page===p?'active':''} onClick={()=>goto(p)}>{label}</button>)}</div>}
  {page==='Dashboard'&&<Dashboard profile={profile} skillCurrent={skillCurrent} current={current} snapshots={snapshots} measurements={measurements} goto={goto} logBody={logBody}/>}
  {page==='Training'&&<Training weightKg={weightKg} key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} assessments={assessments} onAssess={()=>goto('Assessment')} onPrograms={()=>goto('Programs')} log={trainingLog} onProgress={()=>goto('Progress')} selection={selectedProgram} onClearSelection={()=>setSelectedProgram(null)}/>}
  {(page==='Programs'||page==='Exercises')&&<Programs section={page==='Exercises'?'library':'sessions'} key={demo?'demo':session?.user.id} demo={demo} userId={session?.user.id} recommended={current?score(current).level:undefined} onUse={selection=>{setSelectedProgram(selection);setPage('Training')}} onAssess={()=>goto('Assessment')}/>}
  {page==='Assessment'&&<AssessmentForm assessments={assessments} measurements={measurements} saveAssessment={saveAssessment} saveBody={saveBody} initialKind={assessmentKind}/>}
  {(page==='Progress'||page==='Tests')&&<Progress weightKg={weightKg} view={page==='Tests'?'assessment':'training'} assessments={assessments} measurements={measurements} log={trainingLog} onAssess={()=>goto('Assessment')}/>}
- {page==='Roadmap'&&<SkillsRoadmap key={demo?'demo':session?.user.id} current={skillCurrent} currentCI={current} weightKg={weightKg} onAssess={()=>goto('Assessment')} onTrain={template=>{setSelectedProgram({template,date:today()});setPage('Training')}}/>}
+ {page==='Roadmap'&&<SkillsRoadmap key={demo?'demo':session?.user.id} current={skillCurrent} testCurrent={testCurrent} currentCI={current} chosen={roadmapSkill} setChosen={setRoadmapSkill} log={trainingLog} weightKg={weightKg} onAssess={()=>goto('Assessment')} onTrain={template=>{setSelectedProgram({template,date:today()});setPage('Training')}}/>}
  {page==='Leaderboard'&&<Leaderboard demo={demo} profile={profile!} update={updateProfile}/>}
  </>}</main></div>;
 }
