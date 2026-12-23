@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import {useEffect} from 'react';
 import {ESSENTIALS,dailyEssential} from './essentials';
 import type {EssentialId} from './essentials';
@@ -12,27 +13,27 @@ export function EssentialsTip({date,onOpen}:{date:string;onOpen:()=>void}){
  const item=dailyEssential(date);
  return <section className="panel essentials-tip">
   <EssentialIcon id={item.id}/>
-  <div className="essentials-tip-copy"><div className="eyebrow">ATHLETE ESSENTIALS · {item.title.toUpperCase()}</div><h3>{item.tip}</h3></div>
-  <button className="link essentials-tip-link" onClick={onOpen}>Athlete Essentials →</button>
+  <div className="essentials-tip-copy"><div className="eyebrow">{tr("ATHLETE ESSENTIALS · ")}{tr(item.title.toUpperCase())}</div><h3>{tr(item.tip)}</h3></div>
+  <button className="link essentials-tip-link" onClick={onOpen}>{tr("Athlete Essentials →")}</button>
  </section>;
 }
 
 export function AthleteEssentials({onTrain}:{onTrain:()=>void}){
  useEffect(()=>{window.scrollTo(0,0)},[]);
  return <div className="athlete-essentials">
-  <section className="panel essentials-intro"><div><h2>Train with purpose. Climb with patience.</h2><p>A gradual warm-up, consistent training, clean technique, patience, recovery and good nutrition work together. Your goal is sustainable strength, not just more reps.</p></div><button className="secondary compact" onClick={onTrain}>Training log →</button></section>
+  <section className="panel essentials-intro"><div><h2>{tr("Train with purpose. Climb with patience.")}</h2><p>{tr("A gradual warm-up, consistent training, clean technique, patience, recovery and good nutrition work together. Your goal is sustainable strength, not just more reps.")}</p></div><button className="secondary compact" onClick={onTrain}>{tr("Training log →")}</button></section>
   <div className="essentials-grid">
    {ESSENTIALS.map(item=><section className="panel essentials-card" key={item.id}>
-    <div className="essential-heading"><EssentialIcon id={item.id}/><h2>{item.title}</h2></div>
-    <h3>{item.headline}</h3><p>{item.why}</p>
-    <h4>Build the habit</h4><ul>{item.habits.map(habit=><li key={habit}>{habit}</li>)}</ul>
-    <a className="essential-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.label} ↗</a>
+    <div className="essential-heading"><EssentialIcon id={item.id}/><h2>{tr(item.title)}</h2></div>
+    <h3>{tr(item.headline)}</h3><p>{tr(item.why)}</p>
+    <h4>{tr("Build the habit")}</h4><ul>{item.habits.map(habit=><li key={habit}>{tr(habit)}</li>)}</ul>
+    <a className="essential-source" href={item.source.url} target="_blank" rel="noreferrer">{tr(item.source.label)} ↗</a>
    </section>)}
   </div>
-  <section className="panel tempo-guide"><h3>Understand tempo (seconds per phase)</h3><p>Read the numbers as lowering → pause → lifting. The examples below illustrate control, not a progression schedule.</p><div className="tempo-grid">{[{n:3,level:'Controlled'},{n:5,level:'More demanding'},{n:10,level:'Advanced example · optional'}].map(t=><div key={t.n}><h2>{t.n}-{t.n}-{t.n}</h2><small>{t.level}</small><div className="tempo-phases"><span>Lower<br/><b>{t.n}s</b></span><span>Pause<br/><b>{t.n}s</b></span><span>Lift<br/><b>{t.n}s</b></span></div><small>{t.n*3} seconds per rep</small></div>)}</div><p className="small muted">Choose an easier variation or a shorter tempo as needed. A 10-10-10 rep is not a requirement; avoid prolonged, maximal effort and keep breathing. Progress only while form stays controlled.</p></section>
-  <section className="panel essentials-routine"><h3>Make it part of your routine</h3><div>
-   <section><h4>Training days</h4><p>Arrive rested and fueled. Warm up gradually, prioritize good form, and eat and drink after your session.</p></section>
-   <section><h4>Rest days</h4><p>Keep eating regular meals, stay hydrated, and maintain your sleep routine. Light, comfortable movement is optional.</p></section>
-  </div><small className="muted">These are general habits, not a personalized health or nutrition plan. Seek professional advice for persistent pain, fatigue, sleep problems or nutrition concerns.</small></section>
+  <section className="panel tempo-guide"><h3>{tr("Understand tempo (seconds per phase)")}</h3><p>{tr("Read the numbers as lowering → pause → lifting. The examples below illustrate control, not a progression schedule.")}</p><div className="tempo-grid">{[{n:3,level:'Controlled'},{n:5,level:'More demanding'},{n:10,level:'Advanced example · optional'}].map(t=><div key={t.n}><h2>{tr(t.n)}-{tr(t.n)}-{tr(t.n)}</h2><small>{tr(t.level)}</small><div className="tempo-phases"><span>{tr("Lower")}<br/><b>{tr(t.n)}{tr("s")}</b></span><span>{tr("Pause")}<br/><b>{tr(t.n)}{tr("s")}</b></span><span>{tr("Lift")}<br/><b>{tr(t.n)}{tr("s")}</b></span></div><small>{tr(t.n*3)}{tr(" seconds per rep")}</small></div>)}</div><p className="small muted">{tr("Choose an easier variation or a shorter tempo as needed. A 10-10-10 rep is not a requirement; avoid prolonged, maximal effort and keep breathing. Progress only while form stays controlled.")}</p></section>
+  <section className="panel essentials-routine"><h3>{tr("Make it part of your routine")}</h3><div>
+   <section><h4>{tr("Training days")}</h4><p>{tr("Arrive rested and fueled. Warm up gradually, prioritize good form, and eat and drink after your session.")}</p></section>
+   <section><h4>{tr("Rest days")}</h4><p>{tr("Keep eating regular meals, stay hydrated, and maintain your sleep routine. Light, comfortable movement is optional.")}</p></section>
+  </div><small className="muted">{tr("These are general habits, not a personalized health or nutrition plan. Seek professional advice for persistent pain, fatigue, sleep problems or nutrition concerns.")}</small></section>
  </div>;
 }
