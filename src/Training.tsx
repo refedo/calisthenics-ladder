@@ -129,7 +129,7 @@ export function Training({demo,userId,assessments,onAssess,onPrograms,selection,
         {item.category==='Aerobic'?(distanceNumber(item.actual_distance_m)!==null?item.actual_distance_m!.toLocaleString()+' m actual':!item.done&&plannedDistance(item.target,item.block)!==null?plannedDistance(item.target,item.block)!.toLocaleString()+' m planned · enter actual':'Enter actual distance'):(repNumber(item.actual_reps)!==null?item.actual_reps+' actual reps':!item.done&&itemPlannedReps(item)!=null?itemPlannedReps(item)+' reps planned · enter actual':'Enter actual reps')} <span aria-hidden="true">✎</span>
        </button>}
       </div>}
-      {skillMetric&&<SkillResultEditor key={item.id+'-'+item.name} item={item} spec={skillMetric} disabled={!canEdit} onSave={result=>persist(items.map(x=>x.id===item.id?{...x,skill_result:result,done:result!==null?true:x.done}:x))}/>}
+      {skillMetric&&<SkillResultEditor key={item.id+'-'+item.name} item={item} spec={skillMetric} weightKg={weightKg} disabled={!canEdit} onSave={result=>persist(items.map(x=>x.id===item.id?{...x,skill_result:result,done:result!==null?true:x.done}:x))}/>}
      </div>})}</div>:<p className="training-empty">No workout recorded for this date. Add exercises below or reuse a previous session.</p>}
      {items.length===0&&source&&<button className="secondary compact reuse-workout" disabled={!canEdit} onClick={()=>void persist(resetItems(source.items))}>Reuse workout · {dateLabel(source.trained_on)}</button>}
      {items.length>0&&done<items.length&&<button className="secondary compact" disabled={!canEdit} onClick={()=>void persist(items.map(i=>setTrainingDone(i,true)))}>Mark all done as performed</button>}

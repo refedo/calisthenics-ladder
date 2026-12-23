@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {blankValues,ALL_SKILLS,score,ROADMAP} from '../src/scoring.ts';
-import {MILESTONES,SUPPORT_GOALS,checkpointStatus,milestoneEvidence,withTrainingSkills,skillMetricForMovement,milestoneWorkout,validSkillResult,FOUNDATIONS,foundationStatus,foundationWorkout,nextCheckpoint} from '../src/skillMilestones.ts';
+import {MILESTONES,SUPPORT_GOALS,checkpointStatus,milestoneEvidence,withTrainingSkills,skillMetricForMovement,milestoneWorkout,validSkillResult,FOUNDATIONS,foundationStatus,foundationWorkout,nextCheckpoint,nextSkillCheckpoint} from '../src/skillMilestones.ts';
 import type {TrainingItem,TrainingSession} from '../src/training.ts';
 import {resetItems,normalizedExercise} from '../src/training.ts';
 import {roadmapWorkout,skillPlan} from '../src/skillRoadmap.ts';
@@ -32,10 +32,10 @@ test('completed practice is visible but totals, planned amounts, text and unfini
  assert.equal(milestoneEvidence(spec,[row(spec.name,{skill_result:{unit:'sec',value:14}})]).met,false);
  assert.equal(milestoneEvidence(spec,[row('Tuck front lever',{skill_result:{unit:'sec',value:15}})]).met,true);
 });
-test('reps mean best clean set, never summed multi-set reps; one confirmed set can use legacy actual reps',()=>{
- const spec=MILESTONES.muscle_up[0];
+test('strict high pulls mean explicitly logged clean chest-to-bar sets, never summed or planned reps',()=>{
+ const spec=MILESTONES.muscle_up.find(s=>s.name==='High pull-ups')!;
  assert.equal(milestoneEvidence(spec,[row('High pull-ups',{sets:3,actual_reps:15})]).met,false);
- assert.equal(milestoneEvidence(spec,[row('High pull-ups',{sets:1,actual_reps:5})]).met,true);
+ assert.equal(milestoneEvidence(spec,[row('High pull-ups',{sets:1,actual_reps:5})]).met,false);
  assert.equal(milestoneEvidence(spec,[row('High pull-ups',{skill_result:{unit:'reps',value:5}})]).met,true);
  assert.equal(milestoneEvidence(spec,[row('High pull-ups',{skill_result:{unit:'sec',value:50}})]).met,false);
 });
@@ -66,13 +66,13 @@ test('the prescribed roadmap workout advances to the next outstanding milestone 
  const a={...v,pull_ups:12,chin_ups:10,l_sit:15};
  const logs=[row('Tuck front lever hold',{skill_result:{unit:'sec',value:15}})];
  const workout=roadmapWorkout(a,'front_lever',a,logs,a)!;
- assert.equal(workout.exercises[0].name,'Advanced tuck front lever');
+ assert.equal(workout.exercises[0].name,'Band-assisted advanced tuck front lever');
  assert.ok(workout.id.endsWith('-2'));
 });
 
 test('band-assisted, kipping and strict muscle-ups are distinct, optional kipping cannot block progress',()=>{
  const checks=checkpointStatus('muscle_up',[row('Muscle-up with band',{skill_result:{unit:'reps',value:1}}),row('Muscle-up with kipping',{skill_result:{unit:'reps',value:3}})],v);
- assert.equal(checks.find(s=>s.quality==='assisted')!.met,true);
+ assert.equal(checks.find(s=>s.name==='Band-assisted muscle-up')!.met,true);
  assert.equal(checks.find(s=>s.optional)!.met,true);
  assert.equal(checks.at(-1)!.met,false);
  assert.equal(nextCheckpoint(checks)!.label,'Strict bar muscle-up');
@@ -82,7 +82,7 @@ test('band-assisted, kipping and strict muscle-ups are distinct, optional kippin
 test('all requested hold skills have distinct assisted tuck and full hold stages; assistance does not unlock strict holds',()=>{
  for(const key of ['front_lever','back_lever','planche','l_sit','human_flag'] as const){
   const milestones=MILESTONES[key],bandStages=milestones.filter(s=>s.quality==='assisted');
-  assert.equal(bandStages.length,2,key);
+  assert.ok(bandStages.length>=3,key);
   const full=milestones.at(-1)!;
   assert.equal(full.quality,'strict');
   for(const stage of bandStages){
@@ -121,7 +121,7 @@ test('a later verified milestone skips earlier coaching steps without fabricatin
  const rows=[row('Tuck front lever hold',{skill_result:{unit:'sec',value:15}})];
  const stages=checkpointStatus('front_lever',rows,v);
  assert.equal(stages[0].met,false);
- assert.equal(nextCheckpoint(stages)!.name,'Advanced tuck front lever');
+ assert.equal(nextCheckpoint(stages)!.name,'Band-assisted advanced tuck front lever');
 });
 
 test('inserted band stages retain distinct template IDs from existing same-day skills',()=>{
@@ -133,4 +133,37 @@ test('inserted band stages retain distinct template IDs from existing same-day s
   const ids=MILESTONES[key].map((_,i)=>milestoneWorkout(v,key,i).id);
   assert.equal(new Set(ids).size,ids.length);
  }
+});
+
+test('the weighted muscle-up strength benchmark uses added load relative to body weight for the SAME set',()=>{
+ const spec=MILESTONES.muscle_up.find(s=>s.name==='Weighted pull-ups')!;
+ const check=(value:number,load_kg?:number,body_weight_kg?:number)=>row('Weighted pull-ups',{skill_result:{unit:'reps',value,load_kg,body_weight_kg}});
+ assert.equal(milestoneEvidence(spec,[check(5)]).met,false);
+ assert.equal(milestoneEvidence(spec,[check(10,4,80)]).met,false);
+ assert.equal(milestoneEvidence(spec,[check(4,12,80),check(10,4,80)]).met,false);
+ const good=milestoneEvidence(spec,[check(5,8,80)]);
+ assert.equal(good.met,true);assert.equal(good.loadKg,8);assert.equal(good.bodyWeightKg,80);
+ assert.equal(withTrainingSkills(v,[check(5,8,80)])!.muscle_up,0);
+ for(const bad of [{unit:'reps',value:5,load_kg:-1},{unit:'reps',value:5,body_weight_kg:0}])assert.equal(validSkillResult(bad),false);
+});
+test('muscle-up prerequisites remain separate even if a later assisted movement has been recorded',()=>{
+ const a={...v,pull_ups:10};
+ const banded=row('Band-assisted muscle-up',{skill_result:{unit:'reps',value:1}});
+ const stages=checkpointStatus('muscle_up',[banded],a);
+ assert.equal(nextSkillCheckpoint('muscle_up',stages)!.name,'Weighted pull-ups');
+ const high=MILESTONES.muscle_up.find(s=>s.name==='High pull-ups')!;
+ assert.equal(milestoneEvidence(high,[row('Band-assisted high pull-ups',{skill_result:{unit:'reps',value:10}})]).met,false);
+ assert.equal(nextSkillCheckpoint('muscle_up',checkpointStatus('muscle_up',[],{...v,muscle_up:1})),undefined);
+});
+test('planche progressions have a separate banded bridge before tuck, advanced tuck, straddle, and full planche',()=>{
+ const stages=MILESTONES.planche;
+ assert.equal(stages[0].name,'Frog hold');
+ for(const name of ['Tuck planche','Advanced tuck planche','Straddle planche','Planche']){
+  const i=stages.findIndex(s=>s.name===name);
+  assert.equal(stages[i-1].quality,'assisted',name);
+ }
+ const advanced=row('Advanced tuck planche',{skill_result:{unit:'sec',value:10}});
+ const straddle=stages.find(s=>s.name==='Straddle planche')!;
+ assert.equal(milestoneEvidence(straddle,[advanced]).met,false);
+ assert.equal(stages.at(-1)!.assessmentKey,'planche');
 });

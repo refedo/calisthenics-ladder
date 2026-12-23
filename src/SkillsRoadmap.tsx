@@ -5,7 +5,8 @@ import {nextLevel} from './onboarding';
 import {recommendedPlan,skillPlan,roadmapWorkout} from './skillRoadmap';
 import type {ProgramTemplate} from './programs';
 import type {TrainingLog} from './useTrainingLog';
-import {checkpointStatus,milestoneWorkout,milestoneEvidence,MILESTONES,SUPPORT_GOALS,nextCheckpoint} from './skillMilestones';
+import {checkpointStatus,milestoneWorkout,milestoneEvidence,MILESTONES,SUPPORT_GOALS,nextSkillCheckpoint} from './skillMilestones';
+import {SkillJourney} from './SkillJourney';
 import {FoundationLadder} from './FoundationLadder';
 import {normalizedExercise} from './training';
 
@@ -23,13 +24,13 @@ export function SkillsRoadmap({current,testCurrent,currentCI,chosen,setChosen,lo
  const checkpoints=checkpointStatus(selected,log.rows,tests);
  const required=checkpoints.filter(m=>!m.optional);
  const achieved=required.filter(m=>m.met).length;
- const next=nextCheckpoint(checkpoints);
+ const next=nextSkillCheckpoint(selected,checkpoints);
  const full=checkpoints.at(-1)!;
  const workout=roadmapWorkout(current,selected,currentCI??current,log.rows,tests);
  const artwork=art[selected];
  const allBenchmarks=[...MILESTONES[selected],...(SUPPORT_GOALS[selected]??[])];
  const unitText=(n:number,unit:'reps'|'sec')=>unit==='reps'&&n===1?'1 rep':n+' '+unit;
- const resultText=(e:ReturnType<typeof milestoneEvidence>,unit:'reps'|'sec',both?:boolean)=>e.best===null?'Not recorded':unitText(e.best,unit)+(both?' on weaker side':'')+' · '+(e.source??'')+(e.date?' · '+e.date:'');
+ const resultText=(e:ReturnType<typeof milestoneEvidence>,unit:'reps'|'sec',both?:boolean)=>e.best===null?'Not recorded':unitText(e.best,unit)+(both?' on weaker side':'')+' · '+(e.source??'')+(e.loadKg!=null?' · +'+e.loadKg+' kg':'')+(e.date?' · '+e.date:'');
 
  return <div className="skills-roadmap">
   <section className="panel roadmap-heading">
@@ -49,21 +50,22 @@ export function SkillsRoadmap({current,testCurrent,currentCI,chosen,setChosen,lo
    </div>
    <div className="skill-target-controls"><label>Choose your skill<select value={selected} onChange={e=>setChosen(e.target.value as SkillKey)}>{all.map(s=><option key={s.key} value={s.key}>{s.label}{s.advanced?' · Advanced':''}{s.unlocked?' · Unlocked':s.key===recommendation?.key?' · Recommended':''}</option>)}</select></label>{recommendation&&selected!==recommendation.key&&<button className="secondary compact" onClick={()=>setChosen(null)}>Use recommendation</button>}</div>
   </section>
+  <SkillJourney skill={selected} label={plan.label} checkpoints={checkpoints} nextIndex={next?.index}/>
   <div className="roadmap-detail-grid">
    <section className="panel"><div className="section-head"><h3>Strength targets</h3><span className="tag">{plan.met}/{plan.goals.length} met</span></div>
     <p className="small muted">Clean maximum reps or hold time, from your assessment on {current.tested_on} and recorded full-skill results. Suggested benchmarks — not a guarantee of readiness.</p>
     <div className="skill-goal-list">{plan.goals.map(g=><div className="skill-goal" key={g.key}><div className="goal-top"><strong>{g.label}</strong><span className={g.met?'gain':'goal-gap'}>{g.met?'✓ Met':g.gap===null?'Not tested':g.gap+' '+g.unit+' to go'}</span></div><div className="goal-values"><span>{g.current??'—'} / {g.target} {g.unit}</span><span>{g.current===null?'—':Math.min(100,Math.round(g.current/g.target*100))+'%'}</span></div><div className="bar"><i style={{width:(g.current===null?0:Math.min(100,g.current/g.target*100))+'%'}}/></div>{!g.met&&!plan.unlocked&&<small>Practice: {g.exercise.name} · {g.exercise.target}</small>}</div>)}</div>
-    {plan.path.extra&&<div className="notice">{plan.path.extra}{weightKg&&weightKg>0?' For your last recorded weight, the optional load is about '+Math.round(weightKg*(plan.key==='one_arm_pull_up'?.25:.1))+' kg.':''} This is optional and not tracked by the baseline test.</div>}
+    {plan.path.extra&&<div className="notice">{plan.path.extra}{weightKg&&weightKg>0?' For your last recorded weight, the example added load is about '+Math.round(weightKg*(plan.key==='one_arm_pull_up'?.25:.1))+' kg.':''} {selected==='muscle_up'?'Use the weighted pull-up milestone to log your actual load and reps.':'This is optional and not tracked by the baseline test.'}</div>}
     <button className="link" onClick={onAssess}>Update strength & skill test →</button>
    </section>
    <section className="panel"><div className="section-head"><h3>Skill-specific milestones</h3><span className="tag">{achieved}/{required.length} recorded</span></div>
-    {log.loading?<p>Loading training results…</p>:log.loadError?<div className="notice error" role="alert">Training results unavailable. <button className="link" onClick={log.retry}>Retry</button></div>:<p>Checks update from your actual best set or continuous hold in completed training exercises. Total reps and planned targets don't prove a milestone. Assisted and kipping results do not unlock strict skills; optional practice is not required. Earlier stages can be skipped when a harder stage is demonstrated.</p>}
-    {!plan.unlocked&&next&&<div className="milestone-next"><span className="eyebrow">{plan.ready?'NEXT MILESTONE':'AFTER FOUNDATION TARGETS'}</span><strong>{next.label} · {unitText(next.target,next.unit)}{next.bothSides?' each side':''}</strong></div>}
-    <ol className="skill-checkpoints tracked-checkpoints">{checkpoints.map(c=><li key={c.index}>
+    {log.loading?<p>Loading training results…</p>:log.loadError?<div className="notice error" role="alert">Training results unavailable. <button className="link" onClick={log.retry}>Retry</button></div>:<p>Checks update from your actual best set or continuous hold in completed training exercises. Total reps and planned targets don't prove a milestone. Assisted and kipping results do not unlock strict skills; optional practice is not required. Earlier hold stages can be skipped when a harder hold is demonstrated. Muscle-up strength, pull-height and dip benchmarks are tracked independently.</p>}
+    {!plan.unlocked&&next&&<div className="milestone-next"><span className="eyebrow">{plan.ready?'NEXT MILESTONE':selected==='planche'&&['Frog hold','Planche lean'].includes(next.name)?'EARLY SKILL MILESTONE':'AFTER FOUNDATION TARGETS'}</span><strong>{next.label} · {unitText(next.target,next.unit)}{next.bothSides?' each side':''}{next.minAddedLoadRatio?' at +'+Math.round(next.minAddedLoadRatio*100)+'% BW':''}</strong></div>}
+    <ol className="skill-checkpoints tracked-checkpoints">{checkpoints.map(c=><li key={c.index} id={'skill-milestone-'+c.index}>
       <span className={'checkpoint-num '+(c.met?'reached':'')}>{c.met?'✓':c.index+1}</span>
-      <div className="checkpoint-content"><strong>{c.label}</strong>{c.quality==='assisted'&&<small className="muted">Assisted · record your band</small>}{c.optional&&<small className="muted">Optional · momentum; not a strict rep</small>}<small>{c.best===null?'—':unitText(c.best,c.unit)} / {unitText(c.target,c.unit)}{c.bothSides?' each side':''}</small>
+      <div className="checkpoint-content"><strong>{c.label}</strong>{c.quality==='assisted'&&<small className="muted">Assisted · record your band</small>}{c.optional&&<small className="muted">Optional · momentum; not a strict rep</small>}{c.formCue&&<small className="muted">{c.formCue}</small>}<small>{c.best===null?'—':unitText(c.best,c.unit)} / {unitText(c.target,c.unit)}{c.bothSides?' each side':''}{c.minAddedLoadRatio?' at +'+Math.round(c.minAddedLoadRatio*100)+'% BW':''}</small>
       <div className="bar"><i style={{width:(c.best===null?0:Math.min(100,c.best/c.target*100))+'%'}}/></div>
-      <small className={c.met?'gain':'muted'}>{resultText(c,c.unit,c.bothSides)}</small>{c.practiceSessions>0&&<small className="muted">{c.practiceSessions} {c.practiceSessions===1?'session':'sessions'} practiced · last {c.lastPractice}</small>}</div>
+      <small className={c.met?'gain':'muted'}>{c.minAddedLoadRatio&&c.best===null?'No qualifying set at target load':resultText(c,c.unit,c.bothSides)}</small>{c.practiceSessions>0&&<small className="muted">{c.practiceSessions} {c.practiceSessions===1?'session':'sessions'} practiced · last {c.lastPractice}</small>}</div>
       <button className="link milestone-log" disabled={log.loading||!!log.loadError} onClick={()=>onTrain(milestoneWorkout(current,selected,c.index,currentCI??current))}>{c.met?'Log again':'Log result'}</button>
     </li>)}</ol>
     <div className="skill-drills">{plan.path.drills.map(d=>{const spec=allBenchmarks.find(b=>normalizedExercise(b.name)===normalizedExercise(d.name)),e=spec?milestoneEvidence(spec,log.rows,tests):null;return <div key={d.name}><div className="drill-head"><strong>{d.name}</strong>{e?.met&&<span className="gain small">✓ Goal met</span>}</div><small className="gain">Goal: {d.goal}</small>{e&&<small>{resultText(e,spec!.unit,spec!.bothSides)}</small>}<small>{d.why}</small></div>})}</div>

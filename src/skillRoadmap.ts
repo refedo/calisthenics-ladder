@@ -3,7 +3,7 @@ import type {SkillKey,Values,Assessment} from './scoring.ts';
 import type {ProgramExercise,ProgramTemplate} from './programs.ts';
 import type {TrainingSession} from './training.ts';
 import {normalizedExercise} from './training.ts';
-import {checkpointStatus,MILESTONES,nextCheckpoint} from './skillMilestones.ts';
+import {checkpointStatus,MILESTONES,nextSkillCheckpoint} from './skillMilestones.ts';
 
 type Drill=ProgramExercise & {goal:string;why:string};
 type Path={focus:string;drills:Drill[];checks:string[];extra?:string};
@@ -20,10 +20,12 @@ const pathData:Record<SkillKey,Omit<Path,'checks'>>={
   drill('Wall balance drills','Other','Skill practice','3 × 3 reps','5 controlled heel pulls','Practice balance with a wall and clear space.'),
  ]},
  muscle_up:{focus:'Explosive pull · lats & biceps · straight-bar dip · transition',drills:[
-  drill('High pull-ups','Pull','Lats','3 × 2 reps','5 clean chest-to-bar or higher reps','Develop pull height rather than only endurance.'),
+  drill('Weighted pull-ups','Pull','Lats','2 × 3 reps at a familiar comfortable load','5 strict reps at +10% body weight (example)','Develop force from a controlled hang; only add weight once strict bodyweight reps are repeatable.'),
+  drill('Band-assisted high pull-ups','Pull','Lats','3 × 2 reps','5 controlled chest-to-bar reps','Practice height and a smooth pull path before reducing assistance. Avoid using a band to launch yourself.'),
+  drill('High pull-ups','Pull','Lats','3 × 2 reps','5 clean chest-to-bar or higher reps','Develop pull height without leg drive.'),
   drill('Straight bar dips','Push','Lower chest','2 × 5 reps','10 controlled reps','Develop support and pressing over the bar.'),
   drill('Muscle-up transition drill','Other','Skill practice','3 × 3 reps','5 smooth assisted transitions','Rehearse the turnover on a low bar, feet or band assisted.'),
- ],extra:'Optional once bodyweight pulling is comfortable: work towards 3–5 strict weighted pull-ups at +10% body weight. Weighted chin-ups (also 3–5 clean reps at a comfortable load) can supplement pulling, but cannot replace high overhand pulls and transition practice.'},
+ ],extra:'The clean muscle-up combines strict weighted pull-ups, chest-to-bar high pulls, straight-bar dips and controlled turnover practice. The +10% weighted pull-up benchmark is an illustrative coaching target, not a universal prerequisite. Kipping is optional and never substitutes for strict form.'},
  back_lever:{focus:'Straight-arm pulling · shoulder extension · trunk tension',drills:[
   drill('Supported tuck back lever','Other','Skill practice','3 × 5 sec','10-sec supported tuck','Use a coach and pain-free shoulder range; avoid forced extension.'),
   drill('Hollow hold','Core','Abdominals','3 × 10 sec','30-sec hold','Maintain a stable body line.'),
@@ -107,7 +109,7 @@ export function skillPlan(v:Values,key:SkillKey){
  const phase=unlocked?'Unlocked':ready?'Skill practice':'Build strength';
  // Skill-specific benchmarks have no max-test field yet. Keep them visible
  // and explicitly unverified instead of treating completed training volume as a personal best.
- const exercises:ProgramExercise[]=ready&&!unlocked?path.drills.slice(0,3).map(({name,category,focus,target,block})=>({name,category,focus,target,block})):ranked.slice(0,3).map(g=>g.exercise);
+ const exercises:ProgramExercise[]=ready&&!unlocked?(key==='muscle_up'?[path.drills[0],path.drills[1],path.drills[3]]:path.drills).slice(0,3).map(({name,category,focus,target,block})=>({name,category,focus,target,block})):ranked.slice(0,3).map(g=>g.exercise);
  const unique=exercises.filter((e,i)=>exercises.findIndex(x=>normalizedExercise(x.name)===normalizedExercise(e.name))===i);
  return {key,label:meta[1],unit:meta[3],current:v[key]??null,advanced:!!def.advanced,milestone:def.milestone,unlocked,ready,phase,goals,missing,met:goals.length-missing.length,path,exercises:unlocked?[]:unique};
 }
@@ -115,13 +117,13 @@ export function recommendedPlan(v:Values){const next=nextSkill(v);return next?sk
 export function roadmapWorkout(v:Assessment,key:SkillKey,ciValues:Values=v,rows?:TrainingSession[],tests:Values=v):ProgramTemplate|null{
  const plan=skillPlan(v,key);
  if(!plan.exercises.length)return null;
- const next=rows&&plan.ready?nextCheckpoint(checkpointStatus(key,rows,tests)):undefined;
+ const next=rows&&plan.ready?nextSkillCheckpoint(key,checkpointStatus(key,rows,tests)):undefined;
  // Move on to the next verified gap after earlier practice benchmarks are met.
  // The last stage is a recording opportunity, not an instruction to force a full attempt.
  let exercises=plan.exercises;
  if(next&&next.index!==MILESTONES[key].length-1){
   const target=
-   (next.unit==='sec'?'3 × '+Math.min(5,next.target)+' sec':'2 × '+Math.min(3,next.target)+' reps')+(next.bothSides?' each side':'')+(next.quality==='assisted'?' · use comfortable assistance':'');
+   (next.unit==='sec'?'3 × '+Math.min(5,next.target)+' sec':'2 × '+Math.min(3,next.target)+' reps')+(next.bothSides?' each side':'')+(next.quality==='assisted'?' · use comfortable assistance':next.minAddedLoadRatio?' · use a familiar comfortable load':'');
   const stage={name:next.name,category:next.category,focus:next.focus,target,block:'Skill technique'};
   exercises=[stage,...plan.exercises.filter(e=>normalizedExercise(e.name)!==normalizedExercise(stage.name)).slice(0,2)];
  }
