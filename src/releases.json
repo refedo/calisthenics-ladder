@@ -1,0 +1,139 @@
+{
+  "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-24",
+      "title": {
+        "en": "A living release history",
+        "ar": "سجل متجدد للتحديثات"
+      },
+      "milestones": [
+        {
+          "date": "2026-12-24",
+          "changes": [
+            {
+              "kind": "new",
+              "en": "What's New now brings the app's development history, release dates and current version together in one place.",
+              "ar": "تجمع صفحة «آخر التحديثات» سجل تطوير التطبيق وتواريخ الإصدارات والإصدار الحالي في مكان واحد."
+            },
+            {
+              "kind": "new",
+              "en": "Added developer credit for فريق كاليسثينكس بالكنافة.",
+              "ar": "أُضيف اسم فريق كاليسثينكس بالكنافة بوصفه الفريق المطوّر للتطبيق."
+            },
+            {
+              "kind": "improved",
+              "en": "Versioned updates and bilingual release notes are now part of the development process.",
+              "ar": "أصبحت أرقام الإصدارات وملاحظات التحديث باللغتين جزءًا من عملية التطوير."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-22",
+      "title": {
+        "en": "Initial launch & early development",
+        "ar": "الإطلاق الأولي والتطوير المبكر"
+      },
+      "milestones": [
+        {
+          "date": "2026-12-24",
+          "changes": [
+            {
+              "kind": "new",
+              "en": "Trainings can be searched by exercise name or skill. Roadmap drills can be logged directly and reflected in skill progress.",
+              "ar": "أُتيح البحث عن التمارين بالاسم أو المهارة، وتسجيل تمارين خارطة المهارات مباشرةً لتنعكس النتائج في تقدم المهارات."
+            },
+            {
+              "kind": "new",
+              "en": "Added English and Arabic interfaces, plus Google sign-in alongside email accounts.",
+              "ar": "أُضيفت واجهة باللغتين الإنجليزية والعربية، وتسجيل الدخول باستخدام Google إلى جانب البريد الإلكتروني."
+            }
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "changes": [
+            {
+              "kind": "new",
+              "en": "Added athlete profiles, a private date of birth with automatically calculated age, and account controls.",
+              "ar": "أُضيف الملف الشخصي للرياضي وتاريخ الميلاد الخاص مع حساب العمر تلقائيًا وإعدادات الحساب."
+            },
+            {
+              "kind": "new",
+              "en": "Added the full skills journey on Home and a Foundation Ladder with strict-form progressions for beginners.",
+              "ar": "أُضيفت خارطة المهارات الشاملة في الصفحة الرئيسية وسُلّم الأساسيات للمبتدئين مع التدرج في الأداء الصحيح."
+            },
+            {
+              "kind": "new",
+              "en": "Added Athlete Essentials covering warm-up, recovery, sleep and nutrition, with daily tips.",
+              "ar": "أُضيف قسم أساسيات الرياضي الذي يشمل الإحماء والتعافي والنوم والتغذية، مع نصائح يومية."
+            },
+            {
+              "kind": "new",
+              "en": "Personalized skill roadmaps now include milestones and advanced assessments for muscle-ups, handstand push-ups, one-arm pull-ups and one-arm handstand holds.",
+              "ar": "أصبحت خارطة المهارات الشخصية تتضمن مراحل تقدم وتقييمات متقدمة للصعود العضلي، وتمرين الضغط في الوقوف على اليدين، والعقلة بذراع واحدة، والثبات على يد واحدة."
+            },
+            {
+              "kind": "improved",
+              "en": "Linked roadmap milestones to training logs and improved navigation with the quick menu and skill-specific imagery.",
+              "ar": "رُبطت مراحل خارطة المهارات بسجل التمارين، وتحسّن التنقل عبر القائمة السريعة والصور الخاصة بالمهارات."
+            },
+            {
+              "kind": "fixed",
+              "en": "Unified duplicate exercise names and combined their historical totals for more consistent tracking.",
+              "ar": "وُحّدت أسماء التمارين المكررة ودُمجت نتائجها السابقة لتحسين دقة التتبع."
+            },
+            {
+              "kind": "new",
+              "en": "New athletes receive a baseline assessment, suggested next targets and automatic leaderboard enrollment with privacy controls.",
+              "ar": "أُضيف التقييم الأولي للرياضيين الجدد والأهداف التالية المقترحة والانضمام التلقائي إلى لوحة المتصدرين مع خيارات الخصوصية."
+            },
+            {
+              "kind": "improved",
+              "en": "Added athlete photography and skill visuals throughout the interface.",
+              "ar": "أُضيفت صور الرياضيين والمهارات في أنحاء الواجهة."
+            }
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "changes": [
+            {
+              "kind": "new",
+              "en": "Launched athlete accounts, strength and skill assessments, the Calisthenics Index (CI), levels, monthly progress and community rankings.",
+              "ar": "أُطلق التطبيق بحسابات الرياضيين وتقييمات القوة والمهارات ومؤشر الكاليسثينكس (CI) والمستويات والتقدم الشهري وترتيب المجتمع."
+            },
+            {
+              "kind": "new",
+              "en": "Added private body measurements, smart-scale readings, calculated BMI and a body composition matrix.",
+              "ar": "أُضيفت قياسات الجسم الخاصة وقراءات الميزان الذكي والحساب التلقائي لمؤشر كتلة الجسم ومصفوفة تكوين الجسم."
+            },
+            {
+              "kind": "new",
+              "en": "Introduced training check-ins, calendar-linked archived workouts, rep tracking and muscle-group coverage.",
+              "ar": "أُضيف تسجيل الحضور للتمارين وربط التدريبات المؤرشفة بالتقويم وتتبع التكرارات وتغطية مجموعات العضلات."
+            },
+            {
+              "kind": "new",
+              "en": "Added manager-authored programs, workout import and a built-in exercise catalogue with category and focus filters.",
+              "ar": "أُضيفت البرامج التي يديرها مسؤول التدريب واستيراد التدريبات ومكتبة تمارين مدمجة مع تصفية حسب الفئة والهدف."
+            },
+            {
+              "kind": "improved",
+              "en": "Unified exercise selection and training progress; added direct rep tracking, cardio distance and estimated calorie summaries.",
+              "ar": "وُحّد اختيار التمارين وتتبع تقدمها، وأُضيف تسجيل التكرارات مباشرةً ومسافة التمارين الهوائية وتقديرات السعرات الحرارية."
+            },
+            {
+              "kind": "improved",
+              "en": "Simplified the main navigation and strengthened leaderboard privacy.",
+              "ar": "بُسّط التنقل الرئيسي وعُزّزت خصوصية لوحة المتصدرين."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
